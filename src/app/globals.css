@@ -1,0 +1,414 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+/* Default to dark theme for portfolio */
+:root {
+  --font-geist-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-geist-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --radius: 0.875rem;
+  --background: oklch(0.13 0.018 240);
+  --foreground: oklch(0.97 0.005 240);
+  --card: oklch(0.17 0.02 240);
+  --card-foreground: oklch(0.97 0.005 240);
+  --popover: oklch(0.17 0.02 240);
+  --popover-foreground: oklch(0.97 0.005 240);
+  --primary: oklch(0.75 0.18 162);
+  --primary-foreground: oklch(0.13 0.018 240);
+  --secondary: oklch(0.22 0.025 240);
+  --secondary-foreground: oklch(0.97 0.005 240);
+  --muted: oklch(0.22 0.025 240);
+  --muted-foreground: oklch(0.68 0.02 240);
+  --accent: oklch(0.7 0.16 180);
+  --accent-foreground: oklch(0.13 0.018 240);
+  --destructive: oklch(0.7 0.19 22);
+  --border: oklch(1 0 0 / 8%);
+  --input: oklch(1 0 0 / 10%);
+  --ring: oklch(0.75 0.18 162 / 50%);
+  --chart-1: oklch(0.75 0.18 162);
+  --chart-2: oklch(0.7 0.16 180);
+  --chart-3: oklch(0.78 0.14 90);
+  --chart-4: oklch(0.72 0.18 40);
+  --chart-5: oklch(0.7 0.2 320);
+  --sidebar: oklch(0.17 0.02 240);
+  --sidebar-foreground: oklch(0.97 0.005 240);
+  --sidebar-primary: oklch(0.75 0.18 162);
+  --sidebar-primary-foreground: oklch(0.13 0.018 240);
+  --sidebar-accent: oklch(0.22 0.025 240);
+  --sidebar-accent-foreground: oklch(0.97 0.005 240);
+  --sidebar-border: oklch(1 0 0 / 8%);
+  --sidebar-ring: oklch(0.75 0.18 162 / 50%);
+}
+
+.light {
+  --background: oklch(0.99 0.005 240);
+  --foreground: oklch(0.18 0.02 240);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.18 0.02 240);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.18 0.02 240);
+  --primary: oklch(0.55 0.16 162);
+  --primary-foreground: oklch(0.99 0.005 240);
+  --secondary: oklch(0.96 0.01 240);
+  --secondary-foreground: oklch(0.18 0.02 240);
+  --muted: oklch(0.96 0.01 240);
+  --muted-foreground: oklch(0.45 0.02 240);
+  --accent: oklch(0.6 0.14 180);
+  --accent-foreground: oklch(0.99 0.005 240);
+  --destructive: oklch(0.58 0.22 25);
+  --border: oklch(0.9 0.01 240);
+  --input: oklch(0.9 0.01 240);
+  --ring: oklch(0.55 0.16 162 / 50%);
+  --chart-1: oklch(0.55 0.16 162);
+  --chart-2: oklch(0.6 0.14 180);
+  --chart-3: oklch(0.7 0.15 90);
+  --chart-4: oklch(0.65 0.18 40);
+  --chart-5: oklch(0.6 0.2 320);
+  --sidebar: oklch(0.99 0.005 240);
+  --sidebar-foreground: oklch(0.18 0.02 240);
+  --sidebar-primary: oklch(0.55 0.16 162);
+  --sidebar-primary-foreground: oklch(0.99 0.005 240);
+  --sidebar-accent: oklch(0.96 0.01 240);
+  --sidebar-accent-foreground: oklch(0.18 0.02 240);
+  --sidebar-border: oklch(0.9 0.01 240);
+  --sidebar-ring: oklch(0.55 0.16 162 / 50%);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "cv11", "ss01";
+  }
+  ::selection {
+    background: oklch(0.75 0.18 162 / 30%);
+    color: var(--foreground);
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: oklch(0.5 0.05 240 / 40%);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: oklch(0.6 0.1 162 / 60%);
+  background-clip: content-box;
+}
+
+/* Animated gradient text */
+.gradient-text {
+  background: linear-gradient(
+    120deg,
+    oklch(0.75 0.18 162),
+    oklch(0.7 0.16 180),
+    oklch(0.78 0.14 90),
+    oklch(0.75 0.18 162)
+  );
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: gradient-pan 8s ease infinite;
+}
+
+@keyframes gradient-pan {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+.hero-neon-spectrum {
+  display: inline-block;
+  color: transparent;
+  background: linear-gradient(110deg, #00e887, #14f1b1, #22d3ee, #38bdf8, #67e8f9, #00e887);
+  background-size: 320% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 0 10px rgb(34 211 238 / 0.2));
+  animation: hero-spectrum-flow 7s ease-in-out infinite;
+}
+
+@keyframes hero-spectrum-flow {
+  0%, 100% {
+    background-position: 0% 50%;
+    filter: saturate(1.08) drop-shadow(0 0 9px rgb(0 232 135 / 0.18));
+  }
+  35% {
+    background-position: 48% 50%;
+    filter: saturate(1.2) drop-shadow(0 0 15px rgb(20 241 177 / 0.28));
+  }
+  65% {
+    background-position: 100% 50%;
+    filter: saturate(1.12) drop-shadow(0 0 14px rgb(56 189 248 / 0.3));
+  }
+}
+
+/* Glass effect */
+.glass {
+  background: oklch(1 0 0 / 4%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid oklch(1 0 0 / 8%);
+}
+
+.glass-strong {
+  background: oklch(1 0 0 / 8%);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid oklch(1 0 0 / 12%);
+}
+
+/* Floating orbs background */
+.orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(80px);
+  opacity: 0.4;
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* Interactive ambient background */
+.ambient-background {
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(180deg, oklch(0.105 0.018 255), oklch(0.075 0.014 260));
+  perspective: 1000px;
+  isolation: isolate;
+}
+
+.three-background-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 1;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+
+.light .three-background-canvas {
+  opacity: 0.46;
+  mix-blend-mode: multiply;
+}
+
+.light .ambient-background {
+  background: linear-gradient(180deg, oklch(0.985 0.008 255), oklch(0.95 0.018 270));
+}
+
+.ambient-orb {
+  position: absolute;
+  border-radius: 9999px;
+  opacity: 0.52;
+  filter: blur(75px);
+  will-change: transform;
+  transform: translateZ(0);
+}
+
+.ambient-orb-one {
+  width: clamp(320px, 42vw, 620px);
+  aspect-ratio: 1;
+  top: -12%;
+  left: -8%;
+  background: radial-gradient(circle at 42% 42%, oklch(0.72 0.2 270 / 85%), oklch(0.66 0.2 285 / 18%) 58%, transparent 74%);
+}
+
+.ambient-orb-two {
+  width: clamp(360px, 48vw, 720px);
+  aspect-ratio: 1;
+  right: -15%;
+  top: 34%;
+  background: radial-gradient(circle at 48% 48%, oklch(0.68 0.22 315 / 72%), oklch(0.65 0.18 295 / 15%) 60%, transparent 75%);
+}
+
+.ambient-orb-three {
+  width: clamp(260px, 34vw, 520px);
+  aspect-ratio: 1;
+  left: 30%;
+  bottom: -24%;
+  opacity: 0.3;
+  background: radial-gradient(circle, oklch(0.72 0.17 185 / 75%), transparent 70%);
+  animation: ambient-drift 16s ease-in-out infinite alternate;
+}
+
+.perspective-stage {
+  position: absolute;
+  inset: 0;
+  perspective: 800px;
+  perspective-origin: 50% 40%;
+  overflow: hidden;
+}
+
+.perspective-grid {
+  position: absolute;
+  width: 180%;
+  height: 145%;
+  left: -40%;
+  top: 18%;
+  background-image:
+    linear-gradient(to right, oklch(1 0 0 / 4.5%) 1px, transparent 1px),
+    linear-gradient(to bottom, oklch(1 0 0 / 4.5%) 1px, transparent 1px);
+  background-size: 54px 54px;
+  transform-origin: center top;
+  -webkit-mask-image: radial-gradient(ellipse 65% 62% at center 44%, #000 5%, transparent 74%);
+  mask-image: radial-gradient(ellipse 65% 62% at center 44%, #000 5%, transparent 74%);
+  will-change: transform;
+}
+
+.ambient-noise {
+  position: absolute;
+  inset: 0;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.ambient-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 20%, var(--background) 112%);
+}
+
+@keyframes ambient-drift {
+  from { transform: translate3d(-5%, 0, 0) scale(0.95); }
+  to { transform: translate3d(12%, -12%, 0) scale(1.08); }
+}
+
+.light .ambient-background {
+  background: linear-gradient(180deg, oklch(0.985 0.008 255), oklch(0.95 0.018 270));
+}
+.light .ambient-orb { opacity: 0.25; }
+.light .perspective-grid {
+  background-image: linear-gradient(to right, oklch(0 0 0 / 5%) 1px, transparent 1px), linear-gradient(to bottom, oklch(0 0 0 / 5%) 1px, transparent 1px);
+}
+
+@media (max-width: 640px) {
+  .ambient-orb { filter: blur(62px); opacity: 0.38; }
+  .perspective-grid { background-size: 42px 42px; opacity: 0.65; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-orb-three { animation: none; }
+}
+
+/* Marquee animation for skills */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+  animation: marquee 30s linear infinite;
+}
+
+/* Subtle grid pattern */
+.bg-grid {
+  background-image:
+    linear-gradient(to right, oklch(1 0 0 / 3%) 1px, transparent 1px),
+    linear-gradient(to bottom, oklch(1 0 0 / 3%) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+
+/* Noise texture overlay */
+.bg-noise {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E");
+}
+
+/* Glow pulse */
+@keyframes glow-pulse {
+  0%, 100% { opacity: 0.6; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.05); }
+}
+.animate-glow {
+  animation: glow-pulse 4s ease-in-out infinite;
+}
+
+/* Underline grow effect */
+.link-underline {
+  position: relative;
+}
+.link-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 0;
+  height: 1px;
+  background: var(--primary);
+  transition: width 0.3s ease;
+}
+.link-underline:hover::after {
+  width: 100%;
+}
+
+/* Light mode overrides for backgrounds */
+.light .glass {
+  background: oklch(0 0 0 / 3%);
+  border: 1px solid oklch(0 0 0 / 8%);
+}
+.light .glass-strong {
+  background: oklch(0 0 0 / 5%);
+  border: 1px solid oklch(0 0 0 / 10%);
+}
+.light .bg-grid {
+  background-image:
+    linear-gradient(to right, oklch(0 0 0 / 4%) 1px, transparent 1px),
+    linear-gradient(to bottom, oklch(0 0 0 / 4%) 1px, transparent 1px);
+}
