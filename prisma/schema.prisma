@@ -1,0 +1,57 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Project {
+  id          String   @id @default(cuid())
+  title       String
+  description String
+  longDescription String?
+  category    String   @default("Web App")
+  imageUrl    String?
+  demoUrl     String?
+  codeUrl     String?
+  tags        String   @default("")
+  featured    Boolean  @default(false)
+  year        String?
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Profile {
+  id           String   @id @default("default")
+  name         String   @default("Your Name")
+  title        String   @default("Full-Stack Developer")
+  tagline      String   @default("Building delightful digital experiences")
+  bio          String   @default("I'm a passionate developer who loves crafting beautiful, functional software that solves real problems.")
+  bioLong      String   @default("")
+  email        String   @default("hello@example.com")
+  location     String   @default("Earth")
+  avatarUrl    String?
+  resumeUrl    String?
+  githubUrl    String   @default("")
+  linkedinUrl  String   @default("")
+  twitterUrl   String   @default("")
+  websiteUrl   String   @default("")
+  skills       String   @default("React,Next.js,TypeScript,Node.js,Python")
+  available    Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
