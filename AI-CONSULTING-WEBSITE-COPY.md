@@ -1,93 +1,65 @@
-﻿# AI consulting website copy
+# AI consulting website copy and launch settings
 
 ## Positioning
 
-An independent AI consultancy that helps businesses decide where AI can help, build and test solutions, and train the people who will use them. The six services cover strategy, workflow automation, assistants, reporting, employee training, and custom integrations. DocuFig is one example of the work.
+**Tandem Process AI** is the working name for a founder-led consultancy in Ahmedabad, India, available for international engagements. The site helps businesses assess AI opportunities, improve workflows, build and integrate tools, and train the people who use them.
 
-The site uses the display name **AI Consulting** by default. Set `CONSULTING_BUSINESS_NAME` to change the name in the header, footer, and social metadata. Enquiries use the Gmail address you confirmed. Set `CONSULTING_CONTACT_EMAIL` to change the recipient later.
+**Homepage headline** · Transform how your business works.
 
-## Home
+**Supporting line** · AI strategy, implementation, and workforce training
 
-- **Eyebrow** · Independent AI consulting
-- **Headline** · Make AI work for your business.
-- **Supporting line** · AI strategy, implementation, and team training
-- **Description** · We help you decide where AI can help, build tools for everyday work, and train your team to use them with confidence.
-- **Buttons** · Discuss a project · See examples
-- **Checkmarks** · Find the right opportunities · Build and test solutions · Train your team
-- **Navigation** · Home · Services · About · Examples · Approach · Contact
+**Primary action** · Request a discovery call
 
-## Services
+**Secondary action** · Explore our solutions
 
-**How we can help your business**
+## Services and engagement formats
 
-Whether you’re exploring AI for the first time or have a project in mind, we can help you choose an approach, build it, and bring your team up to speed.
+- **AI Strategy & Transformation** · Assess readiness, prioritize opportunities, and plan adoption.
+- **Intelligent Automation** · Reduce rekeying, manual handoffs, and delays in recurring workflows.
+- **Generative AI & AI Agents** · Build source-grounded assistants and define where a person must approve or take over.
+- **Data Intelligence & Analytics** · Bring disconnected data together for dashboards, forecasting, and recurring reports.
+- **Workforce Enablement & AI Adoption** · Use role-specific training, practice scenarios, coaching, and adoption reviews.
+- **Custom AI Solutions & Integration** · Build, integrate, and support applications that fit existing systems.
 
-| Service | Description | What it includes |
-| --- | --- | --- |
-| AI Strategy & Tool Selection | Decide where AI could help, which tools fit your team, and what to test first. | Review how your team works · Compare tools and costs · Plan a small first project |
-| Workflow Automation | Cut down repetitive work across sales, customer support, finance, and operations. | Route enquiries and approvals · Move data between tools · Process forms and invoices |
-| AI Assistants & Chatbots | Help employees find answers in company guides and give customers a quicker way to get help. | Company knowledge assistants · Customer support chatbots · Hand off to a person when needed |
-| Data & Reporting | Bring information from different systems together so your team can see what is changing and where to act. | Sales and service dashboards · Recurring reports · Demand and workload forecasts |
-| Employee AI Training | Help new hires practice key tasks, existing staff use AI in daily work, and managers coach their teams. | New-hire onboarding · Workshops for each role · Check AI outputs and handle errors |
-| Custom Solutions & Integrations | Build tools that fit the way you work and connect them to the systems your team already uses. | Internal tools and prototypes · Connect apps and data · Handover and ongoing support |
+Engagement formats include a scoped discovery assessment, workshops or recurring workforce training, milestone-based implementation, and monthly advisory. The site illustrates starting points in manufacturing, accounting, professional services, logistics, retail, and SaaS.
 
-## About
+## Examples and consulting approach
 
-**An independent AI consultancy**
+DocuFig is an in-house product showcase for document intelligence and business operations. Its gallery shows selected product screens, and its demo button preselects **DocuFig product demo** in the enquiry form. Screens with unverified company and financial figures are kept outside the public directory. Publish any replacement screenshots from a demonstration workspace with synthetic records.
 
-**Built around the way your team works**
+Onboarding, operations reporting, and lead prioritization are identified as examples. Their detail dialogs explain the challenge, proposed solution, implementation, potential value, and pilot metrics. Add client case studies when approved results and permission to share them are available.
 
-We help businesses use AI to solve practical problems. You might want to answer customer questions faster, make company knowledge easier to find, take repetitive tasks off your team’s plate, or get more from the data you already collect. We start by asking what you want to improve and how the work gets done today.
+Discovery produces a prioritized roadmap. A pilot produces a working solution, evaluation, and implementation plan. Rollout adds integration, operating documentation, role-based training, and agreed performance reviews. Projects define data access, human review points, and how exceptions are handled.
 
-We can help you choose a tool, build a solution, or train your team. New hires get guided practice, experienced staff learn to use AI and check its work, and managers get clear ways to coach and track progress.
+The website assistant asks about industry, workflow priorities, and existing systems to suggest a pilot and relevant measures. Visitors can open the enquiry form without re-entering the recommended service. The assistant is browser-based and its assessment answers stay in the tab.
 
-The existing tiles show **Plan**, **Test**, **Launch**, and **Train**.
+## Hosting configuration
 
-## Examples
+Set these variables on the consulting site’s Vercel project and rebuild after changes. The local repository’s linked project may have a different name from the public consulting site, so verify the target project first.
 
-**See how AI and data can help**
-
-Explore examples across employee training, sales, reporting, and document processing. Each shows what a solution could look like in practice.
-
-- **DocuFig** · Product showcase. A workspace for document and invoice processing, with the existing screenshot gallery.
-- **AI-Assisted Team Onboarding** · Illustrative scenario. A new support hire practices responding to a late order. An AI assistant helps them find the relevant policy, a colleague shows them how to check the answer, and a manager reviews their readiness to handle similar requests.
-- **Operations Reporting Dashboard** · Analytics example. Bring revenue, order volume, and product performance into one dashboard.
-- **Lead Prioritization Model** · Modeling example. Rank incoming leads so a team can decide where to focus follow-up.
-
-## Approach
-
-**Start with a goal. Test before you expand.**
-
-We agree on what a small trial should prove, then compare the results with how your team works today.
-
-| Stage | What happens |
+| Variable | Purpose |
 | --- | --- |
-| Assessment | Agree on what should improve, such as quicker customer replies, fewer errors, or faster onboarding. |
-| Pilot | Try the idea on everyday tasks with the people who will use it. Check where it works, where it makes mistakes, and when a person needs to step in. |
-| Rollout & training | If the results justify a wider rollout, connect the tools, train staff, and agree who will manage them day to day. |
+| `CONSULTING_BUSINESS_NAME` | Override the working name across the site and metadata. |
+| `CONSULTING_SITE_URL` | Public HTTPS site origin for the canonical URL and social metadata. |
+| `CONSULTING_CONTACT_EMAIL` | Public contact address, enquiry notifications, and email reply address. The previously confirmed inbox is the default. |
+| `CONSULTING_LINKEDIN_URL` | Company LinkedIn page. The link appears after configuration. |
+| `CONSULTING_BOOKING_URL` | HTTPS booking page. The contact section shows **Book a time** after configuration. |
+| `UPSTASH_REDIS_REST_URL` | REST URL for the Upstash database connected to the consulting project. |
+| `UPSTASH_REDIS_REST_TOKEN` | Server-only database token with write access. Use a separate database for previews. |
+| `CONSULTING_RATE_SECRET` | Server-only random secret with at least 32 bytes of entropy, used for short-lived abuse counters and request verification. |
+| `RESEND_API_KEY` | Server-only sending API key for acknowledgement and owner notification emails. |
+| `CONSULTING_EMAIL_FROM` | Resend sender address on a verified sending domain, for example `Tandem Process AI <hello@your-domain>`. |
 
-## Technologies
+The form appears once the storage settings are present. It accepts an enquiry only after storage confirms the write, and retries of the same request use the same reference. The email link provides a fallback. When Resend is configured, new enquiries trigger a receipt and a notification after storage succeeds.
 
-**Tools that fit the job**
+Use the Upstash console to inspect `consulting:v1:enquiry:*` for enquiries and the date-stamped hash `consulting:v1:counts:YYYY-MM-DD` for visits, accepted enquiries, and booking-link clicks by broad source. Confirm completed bookings in the scheduler. Enquiry records expire after 180 days. Before publishing, confirm the business identity, inbox and scheduler, send a test enquiry through the deployed form, and confirm both emails. Review the privacy policy and website terms against the business’s published practices.
 
-We look at what your team already uses and whether an existing tool can do the job. When you need something custom, we build it to fit your systems.
-
-## Contact
-
-**What would you like your team to do better?**
-
-Tell us what you want to improve, build, or teach your team. We’ll talk through where AI could help and suggest a practical first step.
-
-The form asks for a name, work email, and what the visitor would like help with. **Open email draft** opens a prefilled message in the visitor’s email app.
-
-## Footer and metadata
-
-- **Footer descriptor** · AI strategy, implementation, and training
-- **Browser and social title** · AI Consulting for Businesses
-- **Search and social description** · Independent AI consulting for businesses. Get help choosing AI tools, automating routine work, building assistants, improving reporting, and training your team.
+Provider documentation [Vercel storage](https://vercel.com/docs/storage) · [Upstash REST API](https://upstash.com/docs/redis/features/restapi) · [Resend sending](https://resend.com/docs/api-reference/emails/send-email) · [India’s Digital Personal Data Protection Rules](https://www.meity.gov.in/documents/act-and-policies/digital-personal-data-protection-rules-2025-gDOxUjMtQWa?pageTitle=Digital-Personal-Data-Protection-Rules-2025686cadad39.pdf)
 
 ## Where to edit
 
-- Profile, contact recipient, and example cards are in `portfolio/src/data/portfolio.ts`.
-- Section headings, descriptions, and buttons are in `portfolio/src/components/portfolio/`.
-- Search and social metadata are in `portfolio/src/app/layout.tsx`.
+- Brand, public links, and contact settings are in `src/data/site.ts`.
+- Services, industries, workforce examples, and pilot measures are in `src/data/consulting.ts`.
+- Product and example summaries are in `src/data/portfolio.ts`.
+- Homepage sections and the assistant are in `src/components/portfolio/`.
+- Metadata, privacy, and website terms are in `src/app/`.

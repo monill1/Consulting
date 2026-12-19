@@ -1,15 +1,17 @@
 import type { Profile, Project } from '@/hooks/use-portfolio-data'
 
-export const consultancyName = process.env.CONSULTING_BUSINESS_NAME?.trim() || 'AI Consulting'
+import { site } from './site'
+
+export const consultancyName = site.name
 
 export const profile: Profile = {
-  id: 'ai-consulting', name: consultancyName, title: 'AI strategy, implementation, and team training',
-  tagline: 'We help you decide where AI can help, build tools for everyday work, and train your team to use them with confidence.',
-  bio: 'Independent AI consulting for businesses and their teams.',
-  bioLong: 'We help businesses use AI to solve practical problems. You might want to answer customer questions faster, make company knowledge easier to find, take repetitive tasks off your team’s plate, or get more from the data you already collect. We start by asking what you want to improve and how the work gets done today.\n\nWe can help you choose a tool, build a solution, or train your team. New hires get guided practice, experienced staff learn to use AI and check its work, and managers get clear ways to coach and track progress.',
-  email: process.env.CONSULTING_CONTACT_EMAIL?.trim() || 'panchalmonil22@gmail.com', location: 'Ahmedabad, India', avatarUrl: null,
+  id: 'ai-consulting', name: consultancyName, title: 'AI strategy, implementation, and workforce training',
+  tagline: 'We help businesses automate repetitive work, make better use of their data, and equip employees to use AI in their day-to-day jobs.',
+  bio: 'Founder-led AI consulting for businesses and their teams.',
+  bioLong: 'We are a founder-led consultancy that brings process design, AI engineering, and workforce training into one engagement. We map how work gets done today, agree how to measure progress, and build around the tools and people already doing the work.\n\nDocuFig gives you a concrete example of how we bring document extraction, reporting, and financial workflows together. We apply the same approach to client engagements, with clear ownership, staff training, and a plan for improving the system after launch.',
+  email: site.email, location: site.location, avatarUrl: null,
   resumeUrl: null, githubUrl: '',
-  linkedinUrl: '', twitterUrl: '', websiteUrl: '',
+  linkedinUrl: site.linkedinUrl ?? '', twitterUrl: '', websiteUrl: site.url ?? '',
   skills: 'Python,FastAPI,Django,REST APIs,RAG,GraphRAG,LangChain,LangGraph,CrewAI,LLM APIs,PostgreSQL,MySQL,Neo4j,Vector Databases,React.js,Scikit-learn,Pandas,NumPy,NLP,Transformers,Power BI,Tableau,AWS,Docker,Azure,Vercel', available: true,
 }
 

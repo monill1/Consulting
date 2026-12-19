@@ -1,17 +1,20 @@
 'use client'
 
-import { useState, useMemo, useEffect } from 'react'
+import { useState, useMemo, useRef, type MouseEvent } from 'react'
+import * as Dialog from '@radix-ui/react-dialog'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ExternalLink, Github, Star, Calendar, Tag, X, ArrowUpRight, ScanText, MessageSquareText, ChartNoAxesCombined, Workflow, Check, Sparkles, Maximize2, ChevronLeft, ChevronRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import type { Project } from '@/hooks/use-portfolio-data'
+import { enquiryLink, useCaseDetails } from '@/data/consulting'
 import { cn } from '@/lib/utils'
 import { ProjectVisual, hasProjectVisual } from './project-visuals'
 
 export function Projects({ projects }: { projects: Project[] }) {
   const [filter, setFilter] = useState<string>('All')
   const [selected, setSelected] = useState<Project | null>(null)
+  const projectTrigger = useRef<HTMLButtonElement>(null)
 
   const flagship = projects.find((project) => project.id === 'docufig')
   const standardProjects = useMemo(
@@ -48,12 +51,12 @@ export function Projects({ projects }: { projects: Project[] }) {
           transition={{ duration: 0.6 }}
           className="text-center mb-12"
         >
-          <p className="text-primary text-sm font-mono mb-3">03 / Examples</p>
+          <p className="text-primary text-sm font-mono mb-3">Examples</p>
           <h2 className="text-3xl sm:text-5xl font-bold tracking-tight">
-            See how AI and data can help
+            Solutions in action
           </h2>
           <p className="text-muted-foreground mt-4 max-w-xl mx-auto">
-            Explore examples across employee training, sales, reporting, and document processing. Each shows what a solution could look like in practice.
+            Explore DocuFig, our in-house platform, and see how similar approaches could help with onboarding, sales follow-up, and operations reporting.
           </p>
         </motion.div>
 
@@ -66,6 +69,7 @@ export function Projects({ projects }: { projects: Project[] }) {
               <button
                 key={cat}
                 onClick={() => setFilter(cat)}
+                aria-pressed={filter === cat}
                 className={cn(
                   'px-4 py-1.5 rounded-full text-sm font-medium transition-all',
                   filter === cat
@@ -95,7 +99,7 @@ export function Projects({ projects }: { projects: Project[] }) {
                   key={project.id}
                   project={project}
                   index={i}
-                  onClick={() => setSelected(project)}
+                  onClick={event => { projectTrigger.current = event.currentTarget; setSelected(project) }}
                 />
               ))}
             </AnimatePresence>
@@ -107,6 +111,7 @@ export function Projects({ projects }: { projects: Project[] }) {
       <ProjectModal
         project={selected}
         onClose={() => setSelected(null)}
+        onRestoreFocus={() => projectTrigger.current?.focus()}
       />
     </section>
   )
@@ -115,11 +120,12 @@ export function Projects({ projects }: { projects: Project[] }) {
 function DocuFigShowcase() {
   const [featuredIndex, setFeaturedIndex] = useState(0)
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
+  const galleryTrigger = useRef<HTMLButtonElement>(null)
   const capabilities = [
-    { icon: ScanText, title: 'Document extraction', text: 'Capture the fields your team needs from PDFs and scans.' },
-    { icon: MessageSquareText, title: 'Answers with sources', text: 'See which document supports an answer.' },
-    { icon: ChartNoAxesCombined, title: 'Spreadsheet analysis', text: 'Ask questions about uploaded Excel and CSV files.' },
-    { icon: Workflow, title: 'Invoice workflows', text: 'Manage documents, billing, and related reporting.' },
+    { icon: ScanText, title: 'Document extraction', text: 'Reduce rekeying by capturing the fields you need from PDFs and scans.' },
+    { icon: MessageSquareText, title: 'Answers with sources', text: 'Trace an answer back to its supporting document.' },
+    { icon: ChartNoAxesCombined, title: 'Spreadsheet analysis', text: 'Ask questions about Excel and CSV files without writing SQL.' },
+    { icon: Workflow, title: 'Invoice workflows', text: 'See open invoices and what needs follow-up.' },
   ]
   const engineeringHighlights = [
     {
@@ -149,27 +155,13 @@ function DocuFigShowcase() {
   ]
   const stack = ['React.js', 'FastAPI', 'PostgreSQL', 'LLM APIs', 'RAG', 'Docker']
   const screenshots = [
-    { src: '/projects/docufig/command-center.webp', label: 'Command center', title: 'See what needs action today' },
     { src: '/projects/docufig/document-extraction.webp', label: 'Document AI', title: 'Add a PDF, image, or spreadsheet' },
-    { src: '/projects/docufig/payables-receivables.webp', label: 'Payables & receivables', title: 'Track what is due and overdue' },
     { src: '/projects/docufig/manufacturing-crm.webp', label: 'Business CRM', title: 'Turn enquiries into orders' },
-    { src: '/projects/docufig/invoice-analytics.png', label: 'Invoice reporting', title: 'Review invoice totals' },
-    { src: '/projects/docufig/analytics-charts.png', label: 'Business insights', title: 'Explore revenue and GST' },
     { src: '/projects/docufig/advanced-query-builder.png', label: 'Advanced querying', title: 'Join related datasets' },
     { src: '/projects/docufig/secure-sign-in.png', label: 'Workspace access', title: 'Sign in to a workspace' },
   ]
   const showLightbox = (index: number) => setLightboxIndex((index + screenshots.length) % screenshots.length)
 
-  useEffect(() => {
-    if (lightboxIndex === null) return
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setLightboxIndex(null)
-      if (event.key === 'ArrowRight') setLightboxIndex((i) => (i === null ? i : (i + 1) % screenshots.length))
-      if (event.key === 'ArrowLeft') setLightboxIndex((i) => (i === null ? i : (i - 1 + screenshots.length) % screenshots.length))
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [lightboxIndex, screenshots.length])
 
   return (
     <>
@@ -202,14 +194,14 @@ function DocuFigShowcase() {
             </h3>
           </div>
           <p className="text-lg sm:text-xl font-medium text-foreground mb-4">
-            A workspace for document and invoice processing.
+            AI-powered document intelligence and business operations
           </p>
           <p className="text-muted-foreground leading-relaxed mb-7">
-            Capture fields from invoices and PDFs, trace answers back to source documents, and use the extracted data in reports.
+            DocuFig turns PDFs, scans, and spreadsheets into structured data your team can review, search, and use in finance and operations workflows.
           </p>
           <div className="mb-8">
             <p className="mb-4 text-xs font-mono font-semibold uppercase tracking-[0.2em] text-blue-400">
-              What the product does
+              How teams can use it
             </p>
             <div className="space-y-4">
               {engineeringHighlights.map((item) => (
@@ -238,6 +230,9 @@ function DocuFigShowcase() {
               </span>
             ))}
           </div>
+          <Button asChild className="mt-7 w-fit rounded-full">
+            <a href={enquiryLink('docufig', 'docufig')}>Request a product demo <ArrowUpRight className="ml-2 h-4 w-4" /></a>
+          </Button>
         </div>
 
         <div className="docufig-visual-panel relative border-t border-border/60 bg-muted/15 p-5 sm:p-7 lg:border-l lg:border-t-0">
@@ -254,7 +249,7 @@ function DocuFigShowcase() {
             <ScreenshotCard
               screenshot={screenshots[featuredIndex]}
               featured
-              onOpen={() => showLightbox(featuredIndex)}
+              onOpen={event => { galleryTrigger.current = event.currentTarget; showLightbox(featuredIndex) }}
             />
             <div className="mt-3 grid grid-cols-4 gap-2 sm:gap-3">
               {screenshots.map((screenshot, index) => (
@@ -290,22 +285,19 @@ function DocuFigShowcase() {
       </div>
     </motion.article>
 
-    <AnimatePresence>
-        {lightboxIndex !== null && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setLightboxIndex(null)}
-            className="fixed inset-0 z-[70] grid place-items-center bg-black/85 p-4 backdrop-blur-md"
-          >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.96, y: 16 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 16 }}
-              onClick={(event) => event.stopPropagation()}
-              className="relative max-h-[92vh] max-w-[96vw] overflow-hidden rounded-2xl border border-white/15 bg-black shadow-2xl"
-            >
+    <Dialog.Root open={lightboxIndex !== null} onOpenChange={open => { if (!open) setLightboxIndex(null) }}>
+      {lightboxIndex !== null && <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-[70] bg-black/85 backdrop-blur-md" />
+        <Dialog.Content
+          aria-describedby={undefined}
+          onCloseAutoFocus={event => { event.preventDefault(); galleryTrigger.current?.focus() }}
+          onKeyDown={event => {
+            if (event.key === 'ArrowRight') showLightbox(lightboxIndex + 1)
+            if (event.key === 'ArrowLeft') showLightbox(lightboxIndex - 1)
+          }}
+          className="fixed left-1/2 top-1/2 z-[71] max-h-[92vh] w-max max-w-[96vw] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-2xl border border-white/15 bg-black shadow-2xl motion-safe:animate-in motion-safe:fade-in"
+        >
+          <Dialog.Title className="sr-only">DocuFig screenshot gallery</Dialog.Title>
               <button
                 onClick={() => setLightboxIndex(null)}
                 aria-label="Close screenshot"
@@ -335,10 +327,9 @@ function DocuFigShowcase() {
                 </div>
                 <span className="text-xs tabular-nums text-white/70">{lightboxIndex + 1} / {screenshots.length}</span>
               </div>
-            </motion.div>
-          </motion.div>
-        )}
-    </AnimatePresence>
+        </Dialog.Content>
+      </Dialog.Portal>}
+    </Dialog.Root>
     </>
   )
 }
@@ -350,12 +341,14 @@ function ScreenshotCard({
 }: {
   screenshot: { src: string; label: string; title: string }
   featured?: boolean
-  onOpen: () => void
+  onOpen: (event: MouseEvent<HTMLButtonElement>) => void
 }) {
   return (
     <button
       type="button"
       onClick={onOpen}
+      aria-label={`Enlarge screenshot: ${screenshot.title}`}
+      aria-haspopup="dialog"
       className="group relative block w-full overflow-hidden rounded-xl border border-white/10 bg-white/[0.04] text-left shadow-xl"
     >
       <div className={cn('overflow-hidden bg-white', featured ? 'aspect-[16/9]' : 'aspect-[16/10]')}>
@@ -386,7 +379,7 @@ function ProjectCard({
 }: {
   project: Project
   index: number
-  onClick: () => void
+  onClick: (event: MouseEvent<HTMLButtonElement>) => void
 }) {
   const tags = project.tags
     ? project.tags.split(',').map((t) => t.trim()).filter(Boolean)
@@ -401,6 +394,7 @@ function ProjectCard({
       viewport={{ once: true, margin: '-50px' }}
       transition={{ duration: 0.4, delay: Math.min(index * 0.06, 0.3) }}
       onClick={onClick}
+      aria-haspopup="dialog"
       className="group text-left relative overflow-hidden rounded-3xl glass hover:glass-strong transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-primary/10"
     >
       {/* Image */}
@@ -486,50 +480,25 @@ function ProjectCard({
 function ProjectModal({
   project,
   onClose,
+  onRestoreFocus,
 }: {
   project: Project | null
   onClose: () => void
+  onRestoreFocus: () => void
 }) {
   const tags = project?.tags
     ? project.tags.split(',').map((t) => t.trim()).filter(Boolean)
     : []
 
-  // Close on Escape
-  useEffect(() => {
-    if (!project) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
-    }
-    document.addEventListener('keydown', onKey)
-    // Lock body scroll while modal is open
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.removeEventListener('keydown', onKey)
-      document.body.style.overflow = ''
-    }
-  }, [project, onClose])
-
   return (
-    <AnimatePresence>
-      {project && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          onClick={onClose}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
+    <Dialog.Root open={!!project} onOpenChange={open => { if (!open) onClose() }}>
+      {project && <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-[65] bg-black/70 backdrop-blur-sm" />
+        <Dialog.Content
+          aria-describedby={undefined}
+          onCloseAutoFocus={event => { event.preventDefault(); onRestoreFocus() }}
+          className="glass-strong fixed left-1/2 top-1/2 z-[66] max-h-[90dvh] w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-3xl motion-safe:animate-in motion-safe:fade-in"
         >
-          <motion.div
-            initial={{ scale: 0.95, opacity: 0, y: 20 }}
-            animate={{ scale: 1, opacity: 1, y: 0 }}
-            exit={{ scale: 0.95, opacity: 0, y: 20 }}
-            transition={{ duration: 0.25 }}
-            onClick={(e) => e.stopPropagation()}
-            role="dialog"
-            aria-modal="true"
-            aria-label={`${project.title} details`}
-            className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto glass-strong rounded-3xl"
-          >
             {/* Close button */}
             <button
               onClick={onClose}
@@ -577,16 +546,25 @@ function ProjectModal({
                 )}
               </div>
 
-              <h3 className="text-2xl sm:text-3xl font-bold">{project.title}</h3>
+              <Dialog.Title className="text-2xl font-bold sm:text-3xl">{project.title}</Dialog.Title>
 
               <p className="text-muted-foreground leading-relaxed">
                 {project.longDescription || project.description}
               </p>
 
+              {useCaseDetails[project.id] && (
+                <dl className="grid gap-4 rounded-2xl border border-border/70 bg-background/35 p-5">
+                  {useCaseDetails[project.id].map(([label, text]) => <div key={label}>
+                    <dt className="text-sm font-semibold text-primary">{label}</dt>
+                    <dd className="mt-1 text-sm leading-relaxed text-muted-foreground">{text}</dd>
+                  </div>)}
+                </dl>
+              )}
+
               {tags.length > 0 && (
                 <div>
                   <h4 className="text-sm font-semibold mb-2 text-foreground/80">
-                    Tech Stack
+                    Methods and tools
                   </h4>
                   <div className="flex flex-wrap gap-2">
                     {tags.map((tag) => (
@@ -630,9 +608,8 @@ function ProjectModal({
                 </div>
               )}
             </div>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+        </Dialog.Content>
+      </Dialog.Portal>}
+    </Dialog.Root>
   )
 }

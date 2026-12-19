@@ -4,21 +4,32 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type
 import { AnimatePresence, motion } from 'framer-motion'
 import ReactMarkdown from 'react-markdown'
 import { ArrowUp, MessageCircle, RotateCcw, Sparkles, Square, X } from 'lucide-react'
+import type { AssessmentState } from '@/lib/chatbot/assessment'
 import { ChatEngine } from '@/lib/chatbot/engine'
 import { cn } from '@/lib/utils'
 
 type ChatMessage = { role: 'user' | 'assistant'; content: string; suggestions?: string[] }
 
-const STORAGE_KEY = 'consulting-chat-v2'
+const STORAGE_KEY = 'consulting-chat-v3'
+
+function restoreChat(): { messages: ChatMessage[]; assessment?: AssessmentState } {
+  if (typeof window === 'undefined') return { messages: [] }
+  try {
+    const value = JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? 'null')
+    if (Array.isArray(value?.messages)) return value
+  } catch {}
+  return { messages: [] }
+}
 
 export function ChatWidget({ businessName, email }: { businessName: string; email: string }) {
-  const engine = useMemo(() => new ChatEngine({ businessName, email }), [businessName, email])
+  const engine = useMemo(() => {
+    const next = new ChatEngine({ businessName, email })
+    next.assessment = restoreChat().assessment
+    return next
+  }, [businessName, email])
   const [open, setOpen] = useState(false)
   // Restore the conversation for this browser tab (panel content only renders after opening, so no hydration mismatch).
-  const [messages, setMessages] = useState<ChatMessage[]>(() => {
-    if (typeof window === 'undefined') return []
-    try { return JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? '[]') } catch { return [] }
-  })
+  const [messages, setMessages] = useState<ChatMessage[]>(() => restoreChat().messages)
   const [input, setInput] = useState('')
   const [typing, setTyping] = useState(false)
   const [showNudge, setShowNudge] = useState(false)
@@ -26,8 +37,13 @@ export function ChatWidget({ businessName, email }: { businessName: string; emai
   const finishRef = useRef<(() => void) | null>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
+  const launcherRef = useRef<HTMLButtonElement>(null)
 
-  const welcome = `Hi! 👋 I’m the ${businessName} assistant. Ask me about our services, pricing, how we work, or where AI could help your business.`
+  const welcome = `I can help you identify an AI use case worth testing. Start a business assessment or ask about services, pilots, and discovery calls.`
+  const closeChat = useCallback(() => {
+    setOpen(false)
+    launcherRef.current?.focus()
+  }, [])
 
   useEffect(() => {
     const t = setTimeout(() => setShowNudge(true), 6000)
@@ -35,8 +51,9 @@ export function ChatWidget({ businessName, email }: { businessName: string; emai
   }, [])
 
   useEffect(() => {
-    if (!typing) sessionStorage.setItem(STORAGE_KEY, JSON.stringify(messages))
-  }, [messages, typing])
+    if (typing) return
+    try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ messages, assessment: engine.assessment })) } catch {}
+  }, [engine, messages, typing])
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' })
@@ -45,10 +62,12 @@ export function ChatWidget({ businessName, email }: { businessName: string; emai
   useEffect(() => {
     if (!open) return
     const t = setTimeout(() => inputRef.current?.focus(), 250)
-    const onKey = (e: globalThis.KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key === 'Escape' && e.target instanceof Element && e.target.closest('#business-assessment')) closeChat()
+    }
     window.addEventListener('keydown', onKey)
     return () => { clearTimeout(t); window.removeEventListener('keydown', onKey) }
-  }, [open])
+  }, [open, closeChat])
 
   const send = useCallback((text: string) => {
     const content = text.trim().slice(0, 1000)
@@ -92,7 +111,7 @@ export function ChatWidget({ businessName, email }: { businessName: string; emai
     setTyping(false)
     setMessages([])
     engine.reset()
-    sessionStorage.removeItem(STORAGE_KEY)
+    try { sessionStorage.removeItem(STORAGE_KEY) } catch {}
   }
 
   const last = messages[messages.length - 1]
@@ -104,8 +123,9 @@ export function ChatWidget({ businessName, email }: { businessName: string; emai
       <AnimatePresence>
         {open && (
           <motion.div
+            id="business-assessment"
             role="dialog"
-            aria-label={`${businessName} assistant`}
+            aria-label={`${businessName} business assessment assistant`}
             initial={{ opacity: 0, y: 24, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 24, scale: 0.96 }}
@@ -121,15 +141,15 @@ export function ChatWidget({ businessName, email }: { businessName: string; emai
                 <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-background bg-emerald-400" />
               </div>
               <div className="relative min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold">{businessName} Assistant</p>
-                <p className="text-xs text-muted-foreground">{typing ? 'Typing…' : 'Online · replies instantly'}</p>
+                <p className="truncate text-sm font-semibold">Business Assessment Assistant</p>
+                <p className="text-xs text-muted-foreground">{typing ? 'Typing…' : businessName}</p>
               </div>
               {messages.length > 0 && (
                 <button onClick={reset} aria-label="Start a new conversation" title="New conversation" className="relative rounded-full p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
                   <RotateCcw className="h-4 w-4" />
                 </button>
               )}
-              <button onClick={() => setOpen(false)} aria-label="Close chat" className="relative rounded-full p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
+              <button onClick={closeChat} aria-label="Close chat" className="relative rounded-full p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
                 <X className="h-4 w-4" />
               </button>
             </div>
@@ -197,11 +217,13 @@ export function ChatWidget({ businessName, email }: { businessName: string; emai
 
       {/* Launcher */}
       <motion.button
+        ref={launcherRef}
         onClick={toggle}
         whileHover={{ scale: 1.06 }}
         whileTap={{ scale: 0.94 }}
         aria-label={open ? 'Close chat' : 'Open chat'}
         aria-expanded={open}
+        aria-controls={open ? 'business-assessment' : undefined}
         className="relative flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-xl shadow-primary/30"
       >
         {!open && <span aria-hidden className="absolute inset-0 animate-ping rounded-full bg-primary/40 [animation-duration:2.5s]" />}
@@ -232,7 +254,7 @@ function Bubble({ role, content, onNavigate }: { role: ChatMessage['role']; cont
             <ReactMarkdown
               components={{
                 a: ({ href, children }) => {
-                  const internal = href?.startsWith('#')
+                  const internal = href?.startsWith('#') || href?.startsWith('/?')
                   return (
                     <a
                       href={href}

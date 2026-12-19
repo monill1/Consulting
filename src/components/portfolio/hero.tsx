@@ -2,6 +2,7 @@
 
 import { motion } from 'framer-motion'
 import { ArrowDown, ArrowRight, Github, Linkedin, Twitter, Mail, Sparkles, CheckCircle2 } from 'lucide-react'
+import { enquiryLink } from '@/data/consulting'
 import { Button } from '@/components/ui/button'
 import type { Profile } from '@/hooks/use-portfolio-data'
 
@@ -9,7 +10,6 @@ export function Hero({ profile }: { profile: Profile | null }) {
   const title = profile?.title || 'AI consulting'
   const tagline = profile?.tagline
   const email = profile?.email
-  const available = profile?.available ?? true
 
   const container = {
     hidden: { opacity: 0 },
@@ -34,42 +34,27 @@ export function Hero({ profile }: { profile: Profile | null }) {
         animate="show"
         className="max-w-4xl mx-auto text-center"
       >
-        {/* Availability badge */}
-        <motion.div variants={item} className="flex justify-center mb-8">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass text-sm">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-primary" />
-            </span>
-            {available ? 'Available for new projects' : 'Currently booked'}
-          </div>
-        </motion.div>
-
-        {/* Greeting */}
-        <motion.p
-          variants={item}
-          className="text-muted-foreground text-sm sm:text-base mb-4 flex items-center justify-center gap-2"
-        >
+        <motion.p variants={item} className="mb-6 inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm glass">
           <Sparkles className="h-4 w-4 text-primary" />
-          Independent AI consulting
+          AI Consulting &amp; Business Transformation
         </motion.p>
 
-        {/* Name */}
+
         <motion.h1
           variants={item}
           className="text-5xl sm:text-7xl md:text-8xl font-bold tracking-tight mb-6 leading-[0.95]"
         >
-          Make AI work{' '}
-          <span className="hero-neon-spectrum">for your business.</span>
+          Transform how{' '}
+          <span className="hero-neon-spectrum">your business works.</span>
         </motion.h1>
 
         {/* Title */}
-        <motion.h2
+        <motion.p
           variants={item}
           className="text-xl sm:text-2xl md:text-3xl font-medium text-foreground/90 mb-6"
         >
           {title}
-        </motion.h2>
+        </motion.p>
 
         {/* Tagline */}
         <motion.p
@@ -85,8 +70,8 @@ export function Hero({ profile }: { profile: Profile | null }) {
           className="flex flex-wrap items-center justify-center gap-3 mb-10"
         >
           <Button asChild size="lg" className="rounded-full group">
-            <a href="#contact">
-              Discuss a project
+            <a href={enquiryLink('hero')}>
+              Request a discovery call
               <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-0.5" />
             </a>
           </Button>
@@ -96,12 +81,12 @@ export function Hero({ profile }: { profile: Profile | null }) {
             variant="outline"
             className="rounded-full glass"
           >
-            <a href="#projects">See examples</a>
+            <a href="#projects">Explore our solutions</a>
           </Button>
         </motion.div>
 
         <motion.div variants={item} className="flex flex-wrap justify-center gap-x-6 gap-y-2 mb-8 text-sm text-muted-foreground">
-          {['Find the right opportunities', 'Build and test solutions', 'Train your team'].map((point) => (
+          {['Operational efficiency', 'Workforce enablement', 'Measurable outcomes'].map((point) => (
             <span key={point} className="inline-flex items-center gap-2">
               <CheckCircle2 className="h-4 w-4 text-primary" />{point}
             </span>

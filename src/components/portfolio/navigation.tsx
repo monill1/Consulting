@@ -3,6 +3,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Menu, X, Moon, Sun } from 'lucide-react'
+import { enquiryLink } from '@/data/consulting'
 import { Button } from '@/components/ui/button'
 import { useTheme } from '@/components/theme-provider'
 import { cn } from '@/lib/utils'
@@ -19,7 +20,7 @@ const NAV_LINKS = [
 const subscribeToHydration = () => () => {}
 
 export function Navigation({ name }: { name: string }) {
-  const initials = name.split(' ').map((part) => part[0]).slice(0, 2).join('')
+  const initials = name.split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase()
   const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [activeSection, setActiveSection] = useState('#home')
@@ -87,12 +88,12 @@ export function Navigation({ name }: { name: string }) {
             <a
               href="#home"
               className="flex items-center gap-2 group"
-              aria-label="Home"
+              aria-label={`${name} home`}
             >
               <div className="relative w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-accent flex items-center justify-center font-bold text-primary-foreground text-sm transition-transform group-hover:scale-110">
                 {initials}
               </div>
-              <span className="font-semibold text-sm hidden sm:block">{name}</span>
+              <span className="max-w-[42vw] truncate text-sm font-semibold md:max-w-40 lg:max-w-none">{name}</span>
             </a>
 
             {/* Desktop nav */}
@@ -100,7 +101,7 @@ export function Navigation({ name }: { name: string }) {
               {NAV_LINKS.map((link) => (
                 <a
                   key={link.href}
-                  href={link.href}
+                  href={link.href === '#contact' ? enquiryLink('navigation') : link.href}
                   className={cn(
                     'px-3 py-1.5 text-sm rounded-full transition-all',
                     activeSection === link.href
@@ -169,7 +170,7 @@ export function Navigation({ name }: { name: string }) {
               {NAV_LINKS.map((link) => (
                 <a
                   key={link.href}
-                  href={link.href}
+                  href={link.href === '#contact' ? enquiryLink('navigation') : link.href}
                   onClick={() => setMobileOpen(false)}
                   className={cn(
                     'flex min-h-12 items-center justify-center rounded-2xl px-4 py-3 text-sm font-medium transition-colors',

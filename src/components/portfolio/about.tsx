@@ -4,13 +4,14 @@ import { useEffect, useState, type PointerEvent } from 'react'
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring } from 'framer-motion'
 import { MapPin, Mail, Coffee, Code2, Rocket, Heart } from 'lucide-react'
 import type { Profile } from '@/hooks/use-portfolio-data'
+import { enquiryLink, industries } from '@/data/consulting'
 import { cn } from '@/lib/utils'
 
 const ENGAGEMENT_STEPS = [
-  { icon: Coffee, label: 'Clarify your goals', value: 'Plan' },
-  { icon: Code2, label: 'Try a small version', value: 'Test' },
-  { icon: Rocket, label: 'Put it to work', value: 'Launch' },
-  { icon: Heart, label: 'Coach your team', value: 'Train' },
+  { icon: Coffee, label: 'Identify opportunities', value: 'Discover' },
+  { icon: Code2, label: 'Validate the solution', value: 'Design' },
+  { icon: Rocket, label: 'Deploy and integrate', value: 'Implement' },
+  { icon: Heart, label: 'Coach and improve', value: 'Evolve' },
 ]
 
 const STAGE_MS = 3200
@@ -21,19 +22,20 @@ export function About({ profile }: { profile: Profile | null }) {
   const location = profile?.location || 'Earth'
   const [active, setActive] = useState(0)
   const [paused, setPaused] = useState(false)
+  const reduceMotion = useReducedMotion()
 
   useEffect(() => {
-    if (paused) return
+    if (paused || reduceMotion) return
     const t = setInterval(() => setActive((i) => (i + 1) % ENGAGEMENT_STEPS.length), STAGE_MS)
     return () => clearInterval(t)
-  }, [paused])
+  }, [paused, reduceMotion])
 
   return (
     <section id="about" className="relative overflow-x-clip px-4 py-24">
       <div className="container mx-auto max-w-6xl">
         <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-100px' }} transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }} className="mb-16 text-center">
-          <p className="mb-3 font-mono text-sm text-primary">02 / About</p>
-          <h2 className="text-3xl font-bold tracking-tight sm:text-5xl">An independent AI consultancy</h2>
+          <p className="mb-3 font-mono text-sm text-primary">About</p>
+          <h2 className="text-3xl font-bold tracking-tight sm:text-5xl">Your AI strategy and implementation partner</h2>
         </motion.div>
 
         <div className="grid items-start gap-8 lg:grid-cols-5">
@@ -47,11 +49,11 @@ export function About({ profile }: { profile: Profile | null }) {
           </motion.div>
 
           <motion.div initial={{ opacity: 0, x: 36 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, margin: '-100px' }} transition={{ duration: 0.8, delay: 0.08, ease: [0.22, 1, 0.36, 1] }} className="space-y-5 lg:col-span-3">
-            <h3 className="text-2xl font-semibold sm:text-3xl">Built around <span className="gradient-text">the way your team works</span></h3>
+            <h3 className="text-2xl font-semibold sm:text-3xl">Independent and <span className="gradient-text">founder-led</span></h3>
             <div className="space-y-4 leading-relaxed text-muted-foreground">{bio.split('\n\n').map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</div>
             <div className="flex flex-wrap gap-4 pt-2 text-sm">
-              <div className="flex items-center gap-2 text-muted-foreground"><MapPin className="h-4 w-4 text-primary" />{location}</div>
-              <div className="flex items-center gap-2 text-muted-foreground"><Mail className="h-4 w-4 text-primary" /><a href="#contact">Discuss a project</a></div>
+              <div className="flex items-center gap-2 text-muted-foreground"><MapPin className="h-4 w-4 text-primary" />{location} · Available for international engagements</div>
+              <div className="flex items-center gap-2 text-muted-foreground"><Mail className="h-4 w-4 text-primary" /><a href={enquiryLink('approach')}>Request a discovery call</a></div>
             </div>
             <div className="grid grid-cols-2 gap-3 pt-6 sm:grid-cols-4" onMouseLeave={() => setPaused(false)}>
               {ENGAGEMENT_STEPS.map((stat, index) => {
@@ -79,7 +81,7 @@ export function About({ profile }: { profile: Profile | null }) {
                       />
                     )}
                     <stat.icon className={cn('relative mx-auto mb-2 h-5 w-5 transition-colors', isActive ? 'text-primary' : 'text-primary/70')} />
-                    <div className="relative text-2xl font-bold">{stat.value}</div>
+                    <div className="relative text-lg font-bold sm:text-xl">{stat.value}</div>
                     <div className="relative mt-1 text-xs text-muted-foreground">{stat.label}</div>
                     {isActive && !paused && (
                       <motion.span
@@ -97,6 +99,16 @@ export function About({ profile }: { profile: Profile | null }) {
             </div>
           </motion.div>
         </div>
+        <div className="mt-14">
+          <h3 className="mb-3 text-2xl font-semibold">How AI can help in your industry</h3>
+          <p className="mb-6 text-sm text-muted-foreground">Common starting points for a discovery conversation.</p>
+          <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {industries.map(item => <div key={item.id} className="glass rounded-2xl p-5">
+              <dt className="font-semibold">{item.name}</dt>
+              <dd className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.text}</dd>
+            </div>)}
+          </dl>
+        </div>
       </div>
     </section>
   )
@@ -106,7 +118,7 @@ export function About({ profile }: { profile: Profile | null }) {
 
 const C = 250
 const STAGE_R = 168
-// Plan (top), Test (right), Launch (bottom), Train (left)
+// Discover (top), Design (right), Implement (bottom), Evolve (left)
 const STAGE_POS = [
   [C, C - STAGE_R],
   [C + STAGE_R, C],

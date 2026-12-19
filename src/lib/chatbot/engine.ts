@@ -1,3 +1,5 @@
+import { assessmentReply, assessmentStarter, type AssessmentState } from './assessment'
+import { enquiryLink } from '@/data/consulting'
 import { buildKnowledge, type BotContext, type KnowledgeEntry } from './knowledge'
 
 export type BotReply = { text: string; suggestions: string[]; entryId?: string }
@@ -77,6 +79,7 @@ export class ChatEngine {
   private byQuestion: Map<string, KnowledgeEntry>
   private lastEntryId: string | undefined
   private misses = 0
+  assessment: AssessmentState | undefined
 
   constructor(private ctx: BotContext) {
     const entries = buildKnowledge(ctx)
@@ -104,12 +107,13 @@ export class ChatEngine {
   }
 
   get starters() {
-    return ['What services do you offer?', 'How could AI help my business?', 'How does a pilot project work?', 'How much does it cost?']
+    return [assessmentStarter, 'What services do you offer?', 'How does a pilot project work?', 'How much does it cost?']
   }
 
   reset() {
     this.lastEntryId = undefined
     this.misses = 0
+    this.assessment = undefined
   }
 
   /** Correct typos against the knowledge-base vocabulary. */
@@ -173,7 +177,7 @@ export class ChatEngine {
       return { text: 'You’re welcome! Is there anything else you’d like to know?', suggestions: ['How do I get started?', 'How can I contact you?', 'Can I see examples of your work?'] }
     }
     if (/^(bye|goodbye|see you|see ya|good night|later)\b/.test(q)) {
-      return { text: `Thanks for stopping by! If you’d like to talk about a project, the [contact form](#contact) is the quickest way to reach us. Have a great day! 👋`, suggestions: [] }
+      return { text: `Thanks for stopping by! If you’d like to talk about a project, the [discovery request](${enquiryLink('chat')}) is the quickest way to reach us. Have a great day! 👋`, suggestions: [] }
     }
     if (/^(help|what can you do|what can i ask|menu|options)\b/.test(q)) {
       return { text: 'I can answer questions about:\n\n- **Our services**: strategy, automation, chatbots, reporting, training, custom builds\n- **How we work**: assessment, pilot, rollout\n- **Pricing, timelines and getting started**\n- **General AI questions**: LLMs, RAG, agents, accuracy\n\nWhat would you like to know?', suggestions: this.starters }
@@ -184,6 +188,14 @@ export class ChatEngine {
   reply(input: string): BotReply {
     const q = normalize(input)
     if (!q) return { text: 'Could you type your question? I’m happy to help.', suggestions: this.starters }
+
+    const assessment = assessmentReply(q, this.assessment)
+    const isFAQ = this.byQuestion.has(q) || /^(how much|what does it cost|how long|book a call|request a discovery call|can i book)\b/.test(q)
+    if (assessment && !isFAQ) {
+      this.assessment = assessment.state
+      return assessment.reply
+    }
+    if (/^(book a call|request a discovery call|can i book)\b/.test(q)) return this.answer(this.byId.get('contact')!)
 
     // Exact suggestion-chip match.
     const exact = this.byQuestion.get(q)
@@ -221,7 +233,7 @@ export class ChatEngine {
         return { text: 'I’m not completely sure I understood. Did you mean one of these?', suggestions: hints }
       }
       const handoff = this.misses >= 2
-        ? `I don’t have an answer for that in my knowledge base. A person can help: use the [contact form](#contact) or email [${this.ctx.email}](mailto:${this.ctx.email}).`
+        ? `I don’t have an answer for that in my knowledge base. A person can help: use the [discovery request](${enquiryLink('chat')}) or email [${this.ctx.email}](mailto:${this.ctx.email}).`
         : 'Sorry, I don’t have an answer for that yet. I can help with our services, how we work, pricing, examples, or general AI questions. Could you rephrase, or pick a topic below?'
       return { text: handoff, suggestions: this.misses >= 2 ? ['How can I contact you?', 'What services do you offer?'] : this.starters }
     }

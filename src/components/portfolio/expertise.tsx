@@ -1,26 +1,30 @@
 'use client'
 
+import { enquiryLink } from '@/data/consulting'
 import { motion } from 'framer-motion'
 import { ArrowUpRight, Braces, BrainCircuit, ChartNoAxesCombined, Layers3 } from 'lucide-react'
 
 const expertise = [
   {
     icon: BrainCircuit,
-    eyebrow: 'Assessment',
-    title: 'Agree on what should improve',
-    description: 'Look at how your team works today and decide what success looks like. That could mean quicker customer replies, fewer errors, or faster onboarding.',
+    eyebrow: 'Discovery',
+    title: 'Assess and prioritize',
+    description: 'Map current workflows, systems, and data readiness. Agree a baseline such as time per invoice, response time, or days to proficiency.',
+    deliverable: 'Opportunity assessment and prioritized AI roadmap.',
   },
   {
     icon: Braces,
     eyebrow: 'Pilot',
-    title: 'Try it with the people who will use it',
-    description: 'Test the idea on a small set of everyday tasks. Review where it works, where it makes mistakes, and when someone needs to step in.',
+    title: 'Build and evaluate a pilot',
+    description: 'Test a working solution with the people who will use it. Measure quality, time, and costs against the baseline and define when a person needs to step in.',
+    deliverable: 'Working pilot, evaluation report, and implementation plan.',
   },
   {
     icon: ChartNoAxesCombined,
-    eyebrow: 'Rollout & training',
-    title: 'Prepare your team to run it',
-    description: 'If the results justify a wider rollout, we connect the tools, show staff how to use them, and agree who will manage them day to day.',
+    eyebrow: 'Rollout & optimization',
+    title: 'Integrate, train, and improve',
+    description: 'Integrate the validated solution, train people by role, and review adoption, reliability, operating costs, and business impact over time.',
+    deliverable: 'Integrated solution, operating documentation, training and adoption plan, and performance reviews where agreed.',
   },
 ]
 
@@ -44,14 +48,14 @@ export function Expertise() {
             <div className="flex flex-col border-b border-border/60 p-8 sm:p-12 lg:border-b-0 lg:border-r lg:p-14">
               <div className="mb-10 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.18em] text-primary">
                 <span className="h-px w-8 bg-primary" />
-                04 / Approach
+                Approach
               </div>
 
               <h2 className="max-w-xl text-3xl font-bold leading-[1.08] tracking-tight sm:text-5xl">
                 Start with a goal. <span className="gradient-text">Test before you expand.</span>
               </h2>
               <p className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-                We agree on what a small trial should prove, then compare the results with how your team works today.
+                We agree on what success means before the pilot, then use the results to decide what’s worth rolling out.
               </p>
 
               <div className="mt-10 border-y border-border/60 py-6">
@@ -66,8 +70,8 @@ export function Expertise() {
                 </div>
               </div>
 
-              <a href="#contact" className="group mt-8 inline-flex w-fit items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/15 transition-transform hover:-translate-y-0.5">
-                Discuss a project
+              <a href={enquiryLink('approach')} className="group mt-8 inline-flex w-fit items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/15 transition-transform hover:-translate-y-0.5">
+                Request a discovery call
                 <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </a>
             </div>
@@ -80,7 +84,7 @@ export function Expertise() {
               </div>
 
               <div className="divide-y divide-border/60 overflow-hidden rounded-2xl border border-border/70 bg-background/30 backdrop-blur-md">
-                {expertise.map(({ icon: Icon, eyebrow, title, description }, index) => (
+                {expertise.map(({ icon: Icon, eyebrow, title, description, deliverable }, index) => (
                   <motion.article
                     key={title}
                     initial={{ opacity: 0, x: 16 }}
@@ -97,6 +101,7 @@ export function Expertise() {
                         <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-primary/80">{eyebrow}</p>
                         <h3 className="mt-1.5 text-lg font-semibold tracking-tight text-foreground">{title}</h3>
                         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{description}</p>
+                        <p className="mt-3 text-sm leading-relaxed"><span className="font-semibold text-primary">You receive</span> {deliverable}</p>
                       </div>
                     </div>
                   </motion.article>
@@ -104,7 +109,7 @@ export function Expertise() {
               </div>
 
               <div className="mt-5 flex items-center justify-between gap-4 rounded-2xl border border-primary/20 bg-primary/[0.06] px-5 py-4">
-                <p className="text-sm text-muted-foreground"><span className="font-medium text-foreground">See examples.</span> Explore DocuFig, reporting, and team onboarding.</p>
+                <p className="text-sm leading-relaxed text-muted-foreground"><span className="font-medium text-foreground">Responsible AI by design.</span> We agree what data the system can use, who can access it, which outputs need review, and how errors are handled.</p>
                 <a href="#projects" aria-label="See examples" className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-primary/25 text-primary transition-colors hover:bg-primary hover:text-primary-foreground">
                   <ArrowUpRight className="h-4 w-4" />
                 </a>
