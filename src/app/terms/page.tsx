@@ -1,16 +1,16 @@
-import type { Metadata } from 'next'
+import { pageMetadata } from '@/components/consulting/content-page'
 import { PolicyPage } from '@/components/portfolio/policy-page'
 import { site } from '@/data/site'
 
-export const metadata: Metadata = { title: `Website terms | ${site.name}` }
+export const metadata = pageMetadata('Website terms', 'Terms for the Tandem Process AI consulting website, its resources, and discovery requests.', '/terms')
 
 export default function TermsPage() {
   return (
     <PolicyPage title="Website terms">
       <p>This website describes consulting services from {site.name} and helps you start a conversation about your business needs.</p>
       <section>
-        <h2>Examples and the assessment assistant</h2>
-        <p>Product demonstrations, illustrative scenarios, and automated assessment suggestions are provided for exploration. Validate recommendations in your own workflow before relying on them for business decisions.</p>
+        <h2>Examples and guides</h2>
+        <p>Product demonstrations and published guides are provided for exploration. Validate recommendations in your own workflow before relying on them for business decisions.</p>
       </section>
       <section>
         <h2>Consulting engagements</h2>
