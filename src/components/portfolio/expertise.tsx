@@ -8,23 +8,23 @@ const expertise = [
   {
     icon: BrainCircuit,
     eyebrow: 'Discovery',
-    title: 'Assess and prioritize',
-    description: 'Map current workflows, systems, and data readiness. Agree a baseline such as time per invoice, response time, or days to proficiency.',
-    deliverable: 'Opportunity assessment and prioritized AI roadmap.',
+    title: 'Choose what to improve',
+    description: 'Review how work gets done today and pick one outcome to measure.',
+    deliverable: 'A prioritized plan.',
   },
   {
     icon: Braces,
     eyebrow: 'Pilot',
-    title: 'Build and evaluate a pilot',
-    description: 'Test a working solution with the people who will use it. Measure quality, time, and costs against the baseline and define when a person needs to step in.',
-    deliverable: 'Working pilot, evaluation report, and implementation plan.',
+    title: 'Test on real work',
+    description: 'Run a small trial with your team. Compare time, quality, and cost.',
+    deliverable: 'A working pilot and rollout plan.',
   },
   {
     icon: ChartNoAxesCombined,
-    eyebrow: 'Rollout & optimization',
-    title: 'Integrate, train, and improve',
-    description: 'Integrate the validated solution, train people by role, and review adoption, reliability, operating costs, and business impact over time.',
-    deliverable: 'Integrated solution, operating documentation, training and adoption plan, and performance reviews where agreed.',
+    eyebrow: 'Rollout',
+    title: 'Launch and train your team',
+    description: 'Connect the tools, train staff, and review how well the solution works.',
+    deliverable: 'A live solution, training, and a handover guide.',
   },
 ]
 
@@ -52,10 +52,10 @@ export function Expertise() {
               </div>
 
               <h2 className="max-w-xl text-3xl font-bold leading-[1.08] tracking-tight sm:text-5xl">
-                Start with a goal. <span className="gradient-text">Test before you expand.</span>
+                Start small. <span className="gradient-text">Expand when it works.</span>
               </h2>
               <p className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-                We agree on what success means before the pilot, then use the results to decide what’s worth rolling out.
+                We agree on what success looks like before we build.
               </p>
 
               <div className="mt-10 border-y border-border/60 py-6">
@@ -109,7 +109,7 @@ export function Expertise() {
               </div>
 
               <div className="mt-5 flex items-center justify-between gap-4 rounded-2xl border border-primary/20 bg-primary/[0.06] px-5 py-4">
-                <p className="text-sm leading-relaxed text-muted-foreground"><span className="font-medium text-foreground">Responsible AI by design.</span> We agree what data the system can use, who can access it, which outputs need review, and how errors are handled.</p>
+                <p className="text-sm leading-relaxed text-muted-foreground"><span className="font-medium text-foreground">Data and oversight.</span> We agree who can access data, what needs human review, and how to handle errors.</p>
                 <a href="#projects" aria-label="See examples" className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-primary/25 text-primary transition-colors hover:bg-primary hover:text-primary-foreground">
                   <ArrowUpRight className="h-4 w-4" />
                 </a>

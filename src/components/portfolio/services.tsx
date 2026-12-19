@@ -12,8 +12,8 @@ export function Services() {
     <div className="container mx-auto max-w-6xl">
       <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="max-w-3xl mb-14">
         <p className="text-primary text-sm font-mono mb-3">Services</p>
-        <h2 className="text-3xl sm:text-5xl font-bold tracking-tight mb-5">From AI strategy <span className="gradient-text">to daily operations</span></h2>
-        <p className="text-muted-foreground text-lg leading-relaxed">Start with one workflow or plan a wider rollout. We help you decide what to change, build the solution, and give your team the skills to run it.</p>
+        <h2 className="text-3xl sm:text-5xl font-bold tracking-tight mb-5">How we <span className="gradient-text">can help</span></h2>
+        <p className="text-muted-foreground text-lg leading-relaxed">Start with a single task or get help with a wider rollout.</p>
       </motion.div>
       <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
         {services.map((group, index) => {
@@ -27,8 +27,8 @@ export function Services() {
       </div>
 
       <div className="glass mt-12 rounded-3xl p-6 sm:p-9">
-        <h3 className="text-2xl font-semibold">Build AI skills across your business</h3>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">Give each team practice on the tasks it owns. Follow up with adoption reviews and coaching as workflows change.</p>
+        <h3 className="text-2xl font-semibold">Give each team skills it can use</h3>
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">Training uses tasks your staff already do.</p>
         <dl className="mt-6 grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
           {workforceExamples.map(([role, example]) => <div key={role}><dt className="text-sm font-semibold">{role}</dt><dd className="mt-1 text-sm leading-relaxed text-muted-foreground">{example}</dd></div>)}
         </dl>

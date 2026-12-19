@@ -36,7 +36,7 @@ export function Hero({ profile }: { profile: Profile | null }) {
       >
         <motion.p variants={item} className="mb-6 inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm glass">
           <Sparkles className="h-4 w-4 text-primary" />
-          AI Consulting &amp; Business Transformation
+          Independent AI consulting
         </motion.p>
 
 
@@ -44,8 +44,8 @@ export function Hero({ profile }: { profile: Profile | null }) {
           variants={item}
           className="text-5xl sm:text-7xl md:text-8xl font-bold tracking-tight mb-6 leading-[0.95]"
         >
-          Transform how{' '}
-          <span className="hero-neon-spectrum">your business works.</span>
+          Make everyday work{' '}
+          <span className="hero-neon-spectrum">easier with AI.</span>
         </motion.h1>
 
         {/* Title */}
@@ -81,12 +81,12 @@ export function Hero({ profile }: { profile: Profile | null }) {
             variant="outline"
             className="rounded-full glass"
           >
-            <a href="#projects">Explore our solutions</a>
+            <a href="#projects">See examples</a>
           </Button>
         </motion.div>
 
         <motion.div variants={item} className="flex flex-wrap justify-center gap-x-6 gap-y-2 mb-8 text-sm text-muted-foreground">
-          {['Operational efficiency', 'Workforce enablement', 'Measurable outcomes'].map((point) => (
+          {['Process invoices', 'Find policy answers', 'Onboard new hires'].map((point) => (
             <span key={point} className="inline-flex items-center gap-2">
               <CheckCircle2 className="h-4 w-4 text-primary" />{point}
             </span>

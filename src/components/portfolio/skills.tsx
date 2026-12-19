@@ -18,8 +18,8 @@ export function Skills() {
     <div className="container mx-auto max-w-6xl">
       <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-100px' }} className="text-center mb-14">
         <p className="text-primary text-sm font-mono mb-3">Technology</p>
-        <h2 className="text-3xl sm:text-5xl font-bold tracking-tight">Technology built around your business</h2>
-        <p className="text-muted-foreground mt-4 max-w-xl mx-auto">We select tools based on your existing systems, security needs, operating costs, and what your team can maintain.</p>
+        <h2 className="text-3xl sm:text-5xl font-bold tracking-tight">Tools that fit your business</h2>
+        <p className="text-muted-foreground mt-4 max-w-xl mx-auto">We start with the systems you already use and choose tools your team can support.</p>
       </motion.div>
       <div className="relative mb-10" aria-hidden="true">
         <div className="absolute left-0 inset-y-0 w-24 bg-gradient-to-r from-background to-transparent z-10" /><div className="absolute right-0 inset-y-0 w-24 bg-gradient-to-l from-background to-transparent z-10" />

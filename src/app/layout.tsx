@@ -6,7 +6,7 @@ import { Toaster as SonnerToaster } from '@/components/ui/sonner'
 import { ThemeProvider } from '@/components/theme-provider'
 
 const siteTitle = `${site.name} | AI Consulting, Automation & Training`
-const siteDescription = 'Founder-led AI consulting for businesses. Assess where AI can help, automate workflows, build assistants and dashboards, and train your workforce.'
+const siteDescription = 'AI consulting in Ahmedabad, working internationally. Automate routine tasks, build AI assistants and dashboards, and train your team.'
 
 export const metadata: Metadata = {
   title: siteTitle,

@@ -39,7 +39,7 @@ export function ChatWidget({ businessName, email }: { businessName: string; emai
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const launcherRef = useRef<HTMLButtonElement>(null)
 
-  const welcome = `I can help you identify an AI use case worth testing. Start a business assessment or ask about services, pilots, and discovery calls.`
+  const welcome = `Tell me what you’d like to improve, or ask about our services.`
   const closeChat = useCallback(() => {
     setOpen(false)
     launcherRef.current?.focus()

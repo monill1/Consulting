@@ -35,7 +35,7 @@ export function About({ profile }: { profile: Profile | null }) {
       <div className="container mx-auto max-w-6xl">
         <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-100px' }} transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }} className="mb-16 text-center">
           <p className="mb-3 font-mono text-sm text-primary">About</p>
-          <h2 className="text-3xl font-bold tracking-tight sm:text-5xl">Your AI strategy and implementation partner</h2>
+          <h2 className="text-3xl font-bold tracking-tight sm:text-5xl">A hands-on AI consultancy</h2>
         </motion.div>
 
         <div className="grid items-start gap-8 lg:grid-cols-5">
@@ -100,8 +100,8 @@ export function About({ profile }: { profile: Profile | null }) {
           </motion.div>
         </div>
         <div className="mt-14">
-          <h3 className="mb-3 text-2xl font-semibold">How AI can help in your industry</h3>
-          <p className="mb-6 text-sm text-muted-foreground">Common starting points for a discovery conversation.</p>
+          <h3 className="mb-3 text-2xl font-semibold">AI in your industry</h3>
+          <p className="mb-6 text-sm text-muted-foreground">Here’s where teams can start.</p>
           <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {industries.map(item => <div key={item.id} className="glass rounded-2xl p-5">
               <dt className="font-semibold">{item.name}</dt>

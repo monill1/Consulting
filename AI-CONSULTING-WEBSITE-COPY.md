@@ -4,22 +4,22 @@
 
 **Tandem Process AI** is the working name for a founder-led consultancy in Ahmedabad, India, available for international engagements. The site helps businesses assess AI opportunities, improve workflows, build and integrate tools, and train the people who use them.
 
-**Homepage headline** · Transform how your business works.
+**Homepage headline** · Make everyday work easier with AI.
 
-**Supporting line** · AI strategy, implementation, and workforce training
+**Supporting line** · AI strategy, automation, and team training
 
 **Primary action** · Request a discovery call
 
-**Secondary action** · Explore our solutions
+**Secondary action** · See examples
 
 ## Services and engagement formats
 
-- **AI Strategy & Transformation** · Assess readiness, prioritize opportunities, and plan adoption.
-- **Intelligent Automation** · Reduce rekeying, manual handoffs, and delays in recurring workflows.
-- **Generative AI & AI Agents** · Build source-grounded assistants and define where a person must approve or take over.
-- **Data Intelligence & Analytics** · Bring disconnected data together for dashboards, forecasting, and recurring reports.
-- **Workforce Enablement & AI Adoption** · Use role-specific training, practice scenarios, coaching, and adoption reviews.
-- **Custom AI Solutions & Integration** · Build, integrate, and support applications that fit existing systems.
+- **AI Strategy** · Assess readiness, prioritize opportunities, and plan adoption.
+- **Workflow Automation** · Reduce rekeying, manual handoffs, and delays in recurring workflows.
+- **AI Assistants & Agents** · Build source-grounded assistants and define where a person must approve or take over.
+- **Data & Reporting** · Bring disconnected data together for dashboards, forecasting, and recurring reports.
+- **Team AI Training** · Use role-specific training, practice scenarios, coaching, and adoption reviews.
+- **Custom AI & Integrations** · Build, integrate, and support applications that fit existing systems.
 
 Engagement formats include a scoped discovery assessment, workshops or recurring workforce training, milestone-based implementation, and monthly advisory. The site illustrates starting points in manufacturing, accounting, professional services, logistics, retail, and SaaS.
 

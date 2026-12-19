@@ -53,10 +53,10 @@ export function Projects({ projects }: { projects: Project[] }) {
         >
           <p className="text-primary text-sm font-mono mb-3">Examples</p>
           <h2 className="text-3xl sm:text-5xl font-bold tracking-tight">
-            Solutions in action
+            See what AI can do
           </h2>
           <p className="text-muted-foreground mt-4 max-w-xl mx-auto">
-            Explore DocuFig, our in-house platform, and see how similar approaches could help with onboarding, sales follow-up, and operations reporting.
+            Explore our own product and three ways to improve everyday work.
           </p>
         </motion.div>
 
@@ -122,35 +122,35 @@ function DocuFigShowcase() {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
   const galleryTrigger = useRef<HTMLButtonElement>(null)
   const capabilities = [
-    { icon: ScanText, title: 'Document extraction', text: 'Reduce rekeying by capturing the fields you need from PDFs and scans.' },
-    { icon: MessageSquareText, title: 'Answers with sources', text: 'Trace an answer back to its supporting document.' },
-    { icon: ChartNoAxesCombined, title: 'Spreadsheet analysis', text: 'Ask questions about Excel and CSV files without writing SQL.' },
-    { icon: Workflow, title: 'Invoice workflows', text: 'See open invoices and what needs follow-up.' },
+    { icon: ScanText, title: 'Document extraction', text: 'Copy key fields from PDFs and scans automatically.' },
+    { icon: MessageSquareText, title: 'Answers with sources', text: 'Open the document behind an answer.' },
+    { icon: ChartNoAxesCombined, title: 'Spreadsheet analysis', text: 'Ask questions about spreadsheets in plain language.' },
+    { icon: Workflow, title: 'Invoice workflows', text: 'Find invoices that need follow-up.' },
   ]
   const engineeringHighlights = [
     {
       title: 'Organize documents',
-      text: 'Manage files, extracted records, and reporting datasets in one workspace.',
+      text: 'Keep files and records together.',
     },
     {
       title: 'Capture key fields',
-      text: 'Choose the fields to capture from PDFs, scans, and bills. Export the validated records for downstream use.',
+      text: 'Choose which fields to capture and export checked records.',
     },
     {
       title: 'Check source documents',
-      text: 'Use citations to see where the information in an answer came from.',
+      text: 'Check the original document before acting.',
     },
     {
       title: 'Explore spreadsheet data',
-      text: 'Query uploaded Excel and CSV files using plain language, with read-only access to the data.',
+      text: 'Explore Excel and CSV files without changing them.',
     },
     {
       title: 'Manage workspace access',
-      text: 'Set role permissions and control access to documents and datasets.',
+      text: 'Choose who can see each file or dataset.',
     },
     {
       title: 'Track invoices and billing',
-      text: 'Generate and email invoice PDFs, then track receivables and payables in dashboards.',
+      text: 'Send invoices and see what’s owed.',
     },
   ]
   const stack = ['React.js', 'FastAPI', 'PostgreSQL', 'LLM APIs', 'RAG', 'Docker']
@@ -194,10 +194,10 @@ function DocuFigShowcase() {
             </h3>
           </div>
           <p className="text-lg sm:text-xl font-medium text-foreground mb-4">
-            AI-powered document intelligence and business operations
+            Turn documents into usable data
           </p>
           <p className="text-muted-foreground leading-relaxed mb-7">
-            DocuFig turns PDFs, scans, and spreadsheets into structured data your team can review, search, and use in finance and operations workflows.
+            We built DocuFig to help teams review records, find answers, and track invoices in one place.
           </p>
           <div className="mb-8">
             <p className="mb-4 text-xs font-mono font-semibold uppercase tracking-[0.2em] text-blue-400">
@@ -281,7 +281,7 @@ function DocuFigShowcase() {
         </div>
       </div>
       <div className="relative border-t border-border/60 bg-muted/20 px-7 py-5 sm:px-10">
-        <p className="text-sm text-muted-foreground"><span className="font-medium text-foreground">Example workflow.</span> Upload an invoice, review the extracted fields against the source, and use the verified data in reporting.</p>
+        <p className="text-sm text-muted-foreground"><span className="font-medium text-foreground">Example workflow.</span> Upload an invoice, check the fields, and use the data in a report.</p>
       </div>
     </motion.article>
 
