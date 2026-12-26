@@ -1,13 +1,13 @@
 import { assessmentReply, assessmentStarter, type AssessmentState } from './assessment'
 import { enquiryLink } from '@/data/consulting'
-import { buildKnowledge, knowledgeSource, type BotContext, type BotSource, type KnowledgeEntry } from './knowledge'
+import { buildKnowledge, type BotContext, type KnowledgeEntry } from './knowledge'
 
-export type BotReply = { text: string; suggestions: string[]; entryId?: string; sources?: BotSource[]; passages?: KnowledgeEntry[] }
+export type BotReply = { text: string; suggestions: string[]; entryId?: string }
 
 const STOPWORDS = new Set('a an the and or but if then so to of in on at for from by with about as is are was were be been being am do does did doing have has had having i me my we us our you your it its this that these those there here what which who whom whose when where why how can could would should will shall may might must please hi just really very also any some all much many more most other such into over under than too not no yes ok okay get got let lets im ive id youre thats whats hows want need like know tell give show see look find use using new one thing things something make today wat wht whats u ur r pls plz kindly hey hello'.split(' '))
 
 // Map words to a shared concept so different phrasings match.
-const SYNONYMS: Record<string, string> = Object.create(null)
+const SYNONYMS: Record<string, string> = {}
 const groups: Record<string, string[]> = {
   price: ['price', 'prices', 'pricing', 'cost', 'costs', 'costing', 'fee', 'fees', 'charge', 'charges', 'budget', 'quote', 'quotation', 'rate', 'rates', 'expensive', 'cheap', 'affordable', 'afford', 'money', 'pay', 'paid', 'payment', 'package', 'packages', 'plan pricing'],
   contact: ['contact', 'email', 'mail', 'call', 'phone', 'whatsapp', 'meeting', 'meet', 'book', 'booking', 'schedule', 'appointment', 'reach', 'hire', 'consultation', 'touch'],
@@ -43,7 +43,7 @@ function stem(word: string) {
   return word
 }
 
-const normalize = (text: string) => text.normalize('NFKD').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim()
+const normalize = (text: string) => text.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim()
 
 function tokenize(text: string): string[] {
   return normalize(text)
@@ -78,13 +78,13 @@ export class ChatEngine {
   private byId: Map<string, KnowledgeEntry>
   private byQuestion: Map<string, KnowledgeEntry>
   private lastEntryId: string | undefined
+  private misses = 0
   assessment: AssessmentState | undefined
 
   constructor(private ctx: BotContext) {
     const entries = buildKnowledge(ctx)
     this.byId = new Map(entries.map(e => [e.id, e]))
-    this.byQuestion = new Map(entries.flatMap(entry => [entry.question, ...entry.alternates]
-      .map(question => [normalize(question), entry] as const)))
+    this.byQuestion = new Map(entries.map(e => [normalize(e.question), e]))
 
     this.docs = entries.map(entry => {
       const tf = new Map<string, number>()
@@ -92,6 +92,7 @@ export class ChatEngine {
       add(entry.question, 3)
       entry.alternates.forEach(a => add(a, 2))
       entry.keywords.forEach(k => add(k, 3))
+      add(entry.answer.replace(/\(#?[^)]*\)/g, ''), 0.5)
       const length = [...tf.values()].reduce((s, v) => s + v, 0)
       const phrases = [entry.question, ...entry.alternates, ...entry.keywords.filter(k => k.includes(' '))].map(normalize)
       return { entry, tf, length, phrases }
@@ -111,38 +112,43 @@ export class ChatEngine {
 
   reset() {
     this.lastEntryId = undefined
+    this.misses = 0
     this.assessment = undefined
   }
 
   /** Correct typos against the knowledge-base vocabulary. */
   private correct(token: string) {
-    if (this.idf.has(token) || token.length < 5) return token
-    const max = 1
-    const matches = new Set<string>()
-    for (const word of this.vocab) {
-      if (editDistance(token, word, max) === 1) matches.add(word)
+    if (this.idf.has(token) || token.length < 4) return token
+    const max = token.length >= 8 ? 2 : 1
+    let best = token
+    let bestDist = max + 1
+    for (const v of this.vocab) {
+      const d = editDistance(token, v, max)
+      if (d < bestDist) { best = v; bestDist = d }
     }
+    // Also check the raw synonym words ("pricng" -> "pricing" -> price concept).
     for (const [word, concept] of Object.entries(SYNONYMS)) {
-      if (editDistance(token, word, max) === 1) matches.add(concept)
+      if (word.length < 4) continue
+      const d = editDistance(token, word, max)
+      if (d < bestDist) { best = concept; bestDist = d }
     }
-    return matches.size === 1 ? [...matches][0] : token
+    return bestDist <= max ? best : token
   }
 
   private score(tokens: string[], normalizedQuery: string) {
     const k1 = 1.2
     const b = 0.6
-    const queryTerms = new Set(tokens)
     return this.docs
       .map(doc => {
         let s = 0
-        for (const t of queryTerms) {
+        for (const t of new Set(tokens)) {
           const f = doc.tf.get(t)
           if (!f) continue
           s += (this.idf.get(t) ?? 0) * ((f * (k1 + 1)) / (f + k1 * (1 - b + (b * doc.length) / this.avgLength)))
         }
-        // Whole phrases carry more evidence than individual terms.
+        // Bonus when the visitor's wording closely matches a known phrasing.
         for (const phrase of doc.phrases) {
-          if (phrase.length > 3 && ` ${normalizedQuery} `.includes(` ${phrase} `)) { s += 2.5; break }
+          if (phrase.length > 3 && (normalizedQuery.includes(phrase) || (phrase.includes(normalizedQuery) && normalizedQuery.length > 8))) { s += 2.5; break }
         }
         return { entry: doc.entry, score: s }
       })
@@ -153,109 +159,90 @@ export class ChatEngine {
     return entry.related.map(id => this.byId.get(id)?.question).filter((q): q is string => !!q).slice(0, 3)
   }
 
-  get topic() { return this.lastEntryId }
-
-  set topic(id: string | undefined) {
-    this.lastEntryId = id && this.byId.has(id) ? id : undefined
+  private answer(entry: KnowledgeEntry, prefix = ''): BotReply {
+    this.lastEntryId = entry.id
+    this.misses = 0
+    return { text: prefix + entry.answer, suggestions: this.suggestionsFor(entry), entryId: entry.id }
   }
 
-  private match(query: string, context?: KnowledgeEntry) {
-    const exact = this.byQuestion.get(query)
-    if (exact) return exact
-    if (/\b(?:book|request|see|try)\b.*\bdemo\b/.test(query)) return this.byId.get('docufig-demo')
-    if (context?.id === 'docufig' && /\b(?:feature|capabilit|extract|spreadsheet|invoice|file|access)\w*\b/.test(query) && /\b(it|its|that|the product)\b/.test(query)) return context
-
-    const intents: [string, RegExp][] = [
-      ['chat-privacy', /\b(chat history|store (my |our )?(chat|messages)|save (my |this )?chat|data from this chat|is this chat private)\b/],
-      ['project-specific', /\b(certif\w*|soc ?2|iso 27001|nda|non disclosure|sla|service level agreement|references|guarantee\w*|data residency|hosted|hosting|on premise|on premises|self hosted|hipaa|gdpr compliant)\b/],
-      ['docufig-demo', /\bdocufig\b.*\b(demo|try|book|trial)\b|\b(demo|try|book|trial)\b.*\bdocufig\b/],
-      ['pricing', /\b(how much|pric\w*|costs?|fees?|budget|quote|rates?|charg\w*|expensive|afford\w*)\b/],
-      ['timeline', /\b(how long|how soon|timeline|timeframe|how many weeks|how quickly|how fast|turnaround|duration|deadline|done in a week|ready by)\b/],
-      ['contact', /\b(book a call|book a time|discovery call|phone number|email address|talk to (a person|a human|someone)|speak to (you|someone)|contact you)\b/],
-      ['docufig', /\bdocufig\b/],
-      ['support', /\b(maintenance|post launch|after (launch|go live|rollout)|ongoing support)\b/],
-      ['privacy', /\b(privacy|security|confidential\w*|data protection|who can access|who can see)\b/],
-      ['accuracy', /\b(hallucinat\w*|wrong answers?|false answers?|human review|human in the loop|ai makes mistakes|verify (the |ai )?(outputs?|answers?))\b/],
-      ['location', /\b(based|located|international|overseas|abroad|remotely|location|time zones?)\b|\b(work with|serve|clients?|companies|businesses)\b.{0,45}\b(?:in|from|across) (?:the )?(?:us|usa|uk|uae|europe|canada|australia|india|dubai|singapore)\b/],
-      ['engagements', /\b(retainers?|advisory|engagement (formats?|options?|models?))\b/],
-      ['existing-tools', /\b(keep|replace|switch|buy)\b.{0,28}\b(tools?|software|systems?|platforms?)\b/],
-      ['pilot', /\b(proof of concept|pilot project|test before|pilot (involve|include|work)\w*)\b/],
-      ['approach', /\b(what happens in discovery|discovery (process|stage|phase)|implementation process)\b/],
-      ['training', /\b(train(?:ing)?|workshops?|onboarding)\b/],
-      ['automation', /\b(automat\w*|data entry|invoice processing|process invoices)\b/],
-      ['assistants', /\b(chatbots?|ai assistants?|knowledge assistants?|ai agents?)\b/],
-      ['reporting', /\b(dashboards?|forecast\w*|reporting)\b/],
-      ['custom', /\b(integrat\w*|crm|erp|custom ai)\b/],
-    ]
-    const intent = intents.find(([, pattern]) => pattern.test(query))
-    if (intent) return this.byId.get(intent[0])
-
-    const tokens = tokenize(query).map(token => this.correct(token))
-    const [top, next] = this.score(tokens, query)
-    if (top.score >= 2.6 && top.score >= next.score * 1.24) return top.entry
+  private smallTalk(q: string): BotReply | null {
+    const { businessName } = this.ctx
+    if (/^(hi+|hello+|hey+|hiya|yo|greetings|namaste|good (morning|afternoon|evening)|howdy)\b[\s!.]*$/.test(q)) {
+      return { text: `Hello! 👋 I’m the ${businessName} assistant. What would you like to know? I can tell you about our services, how we work, or where AI could help your business.`, suggestions: this.starters }
+    }
+    if (/^(how are you|how r u|hows it going|how is it going)/.test(q)) {
+      return { text: 'I’m doing great, thanks for asking! How can I help you today?', suggestions: this.starters }
+    }
+    if (/^(thanks|thank you|thx|ty|cheers|great|awesome|perfect|cool|nice|got it|ok(ay)?|helpful)\b/.test(q) && q.split(' ').length <= 5) {
+      return { text: 'You’re welcome! Is there anything else you’d like to know?', suggestions: ['How do I get started?', 'How can I contact you?', 'Can I see examples of your work?'] }
+    }
+    if (/^(bye|goodbye|see you|see ya|good night|later)\b/.test(q)) {
+      return { text: `Thanks for stopping by! If you’d like to talk about a project, the [discovery request](${enquiryLink('chat')}) is the quickest way to reach us. Have a great day! 👋`, suggestions: [] }
+    }
+    if (/^(help|what can you do|what can i ask|menu|options)\b/.test(q)) {
+      return { text: 'I can answer questions about:\n\n- **Our services**: strategy, automation, chatbots, reporting, training, custom builds\n- **How we work**: assessment, pilot, rollout\n- **Pricing, timelines and getting started**\n- **General AI questions**: LLMs, RAG, agents, accuracy\n\nWhat would you like to know?', suggestions: this.starters }
+    }
+    return null
   }
 
   reply(input: string): BotReply {
-    const raw = input.trim().slice(0, 1000)
-    const q = normalize(raw)
-    if (!q) return { text: 'Type a question about our services or choose a topic below.', suggestions: this.starters }
+    const q = normalize(input)
+    if (!q) return { text: 'Could you type your question? I’m happy to help.', suggestions: this.starters }
 
     const assessment = assessmentReply(q, this.assessment)
-    const control = /^(start a business assessment|assess my business|how (could|can) ai help my business|stop|cancel|end assessment|exit assessment)$/.test(q)
-    const isQuestion = /\?/.test(raw) || /^(what|which|who|where|when|why|how|can|could|do you|does|is|are|will|would|tell me|show me|book a call|request a discovery call)\b/.test(q)
-    if (assessment && (control || !isQuestion)) {
+    const isFAQ = this.byQuestion.has(q) || /^(how much|what does it cost|how long|book a call|request a discovery call|can i book)\b/.test(q)
+    if (assessment && !isFAQ) {
       this.assessment = assessment.state
       return assessment.reply
     }
+    if (/^(book a call|request a discovery call|can i book)\b/.test(q)) return this.answer(this.byId.get('contact')!)
 
-    if (/^(hi+|hello+|hey+|hiya|namaste|good (morning|afternoon|evening)|help|menu)$/.test(q)) {
-      return { text: `I can answer questions about ${this.ctx.businessName} or help you choose a workflow to test.`, suggestions: this.starters }
-    }
-    if (/^(thanks( a lot)?|thank you( very much)?|great|got it|okay|ok|bye|goodbye)$/.test(q)) {
-      return { text: 'You’re welcome. Choose a topic below if you have another question.', suggestions: this.starters }
-    }
+    // Exact suggestion-chip match.
+    const exact = this.byQuestion.get(q)
+    if (exact) return this.answer(exact)
 
+    const talk = this.smallTalk(q)
+    if (talk) return talk
+
+    // "Tell me more" style follow-ups.
     const last = this.lastEntryId ? this.byId.get(this.lastEntryId) : undefined
-    if (last && /^(tell me more( about (it|that|this))?|more( detail| details| info)?|explain( that| it)?|elaborate|more examples|and an example)$/.test(q)) {
-      return {
-        text: last.more ?? last.answer,
-        suggestions: this.suggestionsFor(last),
-        entryId: last.id,
-        sources: this.sources([last]),
+    if (last && /^(tell me more|more|more info|more details|go on|continue|explain|elaborate|details|and|what else|example|examples please|like what|such as)\b/.test(q) && q.split(' ').length <= 5) {
+      if (last.more) {
+        this.lastEntryId = last.id
+        return { text: last.more, suggestions: this.suggestionsFor(last), entryId: last.id }
       }
+      return { text: 'That’s the main detail I have on that. Here are some related topics:', suggestions: this.suggestionsFor(last), entryId: last.id }
     }
 
-    const clauses = raw.split(/\?\s*|\n+|\b(?:and|also)\s+(?=(?:what|which|who|where|when|how|can|do|is|are|will|pricing|costs?|timeline|train(?:ing)?|support|security|integrat\w*)\b)/i)
-      .map(normalize).filter(Boolean).slice(0, 3)
-    const matches: (KnowledgeEntry | undefined)[] = []
-    for (const clause of clauses) {
-      matches.push(this.match(clause, matches.at(-1) ?? last))
-    }
-    const entries = [...new Set(matches.filter((entry): entry is KnowledgeEntry => Boolean(entry)))]
+    const tokens = tokenize(input).map(t => this.correct(t))
+    let results = this.score(tokens, q)
 
-    if (!entries.length) {
-      return {
-        text: `I don’t have enough information to answer that confidently. [Contact us](${enquiryLink('chat')}) for a specific answer, or choose a related topic below.`,
-        suggestions: this.starters,
+    // Short or vague follow-ups ("how much does it cost?", "is that expensive?") borrow context from the last topic.
+    if (last && (tokens.length <= 2 || /\b(it|that|this|those|them|they)\b/.test(q))) {
+      const contextual = this.score([...tokens, ...tokenize(last.question)], q)
+      if (contextual[0].score > results[0].score * 1.15 && contextual[0].entry.id !== last.id) results = contextual
+    }
+
+    const [top, second] = results
+    const CONFIDENT = 2.2
+
+    if (!top || top.score < CONFIDENT) {
+      this.misses++
+      const hints = (top && top.score >= 1.2 ? results.filter(r => r.score >= top.score * 0.6) : []).slice(0, 3).map(r => r.entry.question)
+      if (hints.length) {
+        return { text: 'I’m not completely sure I understood. Did you mean one of these?', suggestions: hints }
       }
+      const handoff = this.misses >= 2
+        ? `I don’t have an answer for that in my knowledge base. A person can help: use the [discovery request](${enquiryLink('chat')}) or email [${this.ctx.email}](mailto:${this.ctx.email}).`
+        : 'Sorry, I don’t have an answer for that yet. I can help with our services, how we work, pricing, examples, or general AI questions. Could you rephrase, or pick a topic below?'
+      return { text: handoff, suggestions: this.misses >= 2 ? ['How can I contact you?', 'What services do you offer?'] : this.starters }
     }
 
-    const focus = entries[entries.length - 1]
-    const subject = entries.filter(entry => !['pricing', 'timeline', 'contact'].includes(entry.id)).at(-1)
-    this.lastEntryId = subject?.id ?? last?.id ?? focus.id
-    const unanswered = matches.some(entry => !entry)
-    const text = entries.length === 1 ? focus.answer : entries.map(entry => `**${entry.question}**\n\n${entry.answer}`).join('\n\n')
-    return {
-      text: unanswered ? `${text}\n\nI couldn’t confirm the rest. [Ask us directly](${enquiryLink('chat')}).` : text,
-      suggestions: this.suggestionsFor(focus),
-      entryId: focus.id,
-      sources: this.sources(entries),
-      passages: entries,
+    const reply = this.answer(top.entry)
+    // If a second topic is also a strong match, offer it.
+    if (second && second.score >= CONFIDENT && second.score >= top.score * 0.8 && !reply.suggestions.includes(second.entry.question)) {
+      reply.suggestions = [second.entry.question, ...reply.suggestions].slice(0, 3)
     }
-  }
-
-  private sources(entries: KnowledgeEntry[]): BotSource[] {
-    const links = entries.map(entry => knowledgeSource(entry.id)).filter((source): source is BotSource => Boolean(source))
-    return [...new Map(links.map(source => [source.href, source])).values()]
+    return reply
   }
 }

@@ -1,4 +1,4 @@
-import { deliveryStages, engagementFormats, enquiryLink, industries, services, useCaseDetails, workforceExamples } from '@/data/consulting'
+import { enquiryLink, services } from '@/data/consulting'
 import { consultingProjects, profile } from '@/data/portfolio'
 
 export type KnowledgeEntry = {
@@ -17,29 +17,13 @@ export type KnowledgeEntry = {
   related: string[]
 }
 
-export type BotContext = { businessName: string; email: string; bookingUrl?: string }
+export type BotContext = { businessName: string; email: string }
 
-export type BotSource = { label: string; href: string }
-
-export function knowledgeSource(id: string): BotSource | undefined {
-  if (services.some(service => service.id === id) || id === 'services') return { label: 'Services', href: '#services' }
-  if (['approach', 'pilot', 'roi', 'support', 'accuracy', 'privacy', 'engagements', 'existing-tools'].includes(id)) return { label: 'How we work', href: '#expertise' }
-  if (['docufig', 'docufig-demo'].includes(id)) return { label: 'DocuFig', href: '#docufig' }
-  if (['examples', 'onboarding-example', 'reporting-example', 'lead-scoring'].includes(id)) return { label: 'Examples', href: '#projects' }
-  if (['about', 'location'].includes(id)) return { label: 'About', href: '#about' }
-  if (['contact', 'get-started', 'pricing', 'timeline', 'project-specific'].includes(id)) return { label: 'Contact', href: '#contact' }
-  if (id === 'chat-privacy' || id === 'this-bot') return { label: 'Privacy policy', href: '/privacy' }
-}
-
-export function buildKnowledge({ businessName, email, bookingUrl }: BotContext): KnowledgeEntry[] {
+export function buildKnowledge({ businessName, email }: BotContext): KnowledgeEntry[] {
   const contactLine = `You can [request a discovery call](${enquiryLink('chat')}) or email [${email}](mailto:${email}).`
   const projectsById = Object.fromEntries(consultingProjects.map(p => [p.id, p]))
   const p = (id: string) => projectsById[id]
 
-  const serviceAnswer = (id: (typeof services)[number]['id']) => {
-    const service = services.find(item => item.id === id)!
-    return `**${service.title}.** ${service.text}\n\n${service.offerings.map(item => `- ${item}`).join('\n')}`
-  }
   const entries: KnowledgeEntry[] = [
     // ── About the business ─────────────────────────────────────────────
     {
@@ -47,7 +31,7 @@ export function buildKnowledge({ businessName, email, bookingUrl }: BotContext):
       question: 'Who are you?',
       alternates: ['what do you do', 'tell me about your company', 'what is this business', 'who is behind this', 'about you', 'what kind of consultancy', 'introduce yourself'],
       keywords: ['about', 'company', 'consultancy', 'consultant', 'business', 'who', 'independent', 'agency', 'firm'],
-      answer: `**${businessName}** is a founder-led AI consultancy based in ${profile.location}. We work directly with businesses in India and internationally to choose where to use AI, build tools around their workflows, and train their teams.`,
+      answer: `**${businessName}** is an independent AI consultancy based in ${profile.location}.\n\nWe help businesses decide where AI can help, build and test solutions, and train the people who will use them. You might want to answer customer questions faster, make company knowledge easier to find, take repetitive tasks off your team’s plate, or get more from the data you already collect.`,
       more: `We always start by asking what you want to improve and how the work gets done today. From there we can help you **choose a tool**, **build a solution**, or **train your team**: new hires get guided practice, experienced staff learn to use AI and check its work, and managers get clear ways to coach and track progress.`,
       related: ['services', 'approach', 'get-started'],
     },
@@ -64,7 +48,7 @@ export function buildKnowledge({ businessName, email, bookingUrl }: BotContext):
       question: 'Tell me about AI strategy & tool selection',
       alternates: ['where should we use ai', 'which ai tool should i use', 'help me choose a tool', 'ai roadmap', 'compare ai tools', 'ai consulting advice', 'which tool is best for my team', 'where to start with ai'],
       keywords: ['strategy', 'roadmap', 'tool selection', 'choose', 'compare', 'tools', 'recommend', 'advice', 'opportunities', 'plan'],
-      answer: serviceAnswer('strategy'),
+      answer: `**AI Strategy & Transformation** helps you decide where AI could help, which tools fit your team, and what to test first.\n\nIt includes:\n- Reviewing how your team works today\n- Comparing tools and their costs\n- Planning a small first project`,
       more: `The aim is a clear, low-risk first step rather than a big plan on paper. We look at what your team already uses and whether an existing tool can do the job before suggesting anything custom.`,
       related: ['approach', 'existing-tools', 'get-started'],
     },
@@ -73,8 +57,8 @@ export function buildKnowledge({ businessName, email, bookingUrl }: BotContext):
       question: 'Tell me about workflow automation',
       alternates: ['too much paperwork', 'process documents automatically', 'automate repetitive tasks', 'save time on manual work', 'automate my invoices', 'automate data entry', 'process forms automatically', 'automate approvals', 'reduce manual work'],
       keywords: ['automation', 'automate', 'paperwork', 'workflow', 'repetitive', 'manual', 'invoices', 'forms', 'approvals', 'data entry', 'routing', 'process'],
-      answer: serviceAnswer('automation'),
-      more: `A good place to start is a task your team repeats every day that follows clear rules. We test the automation on real work first, check where it makes mistakes, and decide when a person needs to step in. Our [DocuFig](#projects) example shows document and invoice processing in practice.`,
+      answer: `**Intelligent Automation** cuts down repetitive work across sales, customer support, finance, and operations.\n\nTypical examples:\n- Routing enquiries and approvals to the right person\n- Moving data between tools\n- Processing forms and invoices`,
+      more: `A good place to start is a task your team repeats every day that follows clear rules. We test the automation on real work first, check where it makes mistakes, and decide when a person needs to step in. Our [DocuFig](#use-cases) example shows document and invoice processing in practice.`,
       related: ['docufig', 'approach', 'accuracy'],
     },
     {
@@ -82,7 +66,7 @@ export function buildKnowledge({ businessName, email, bookingUrl }: BotContext):
       question: 'Tell me about AI assistants & chatbots',
       alternates: ['build a chatbot for my website', 'customer support bot', 'internal knowledge assistant', 'chatbot for my company', 'answer customer questions automatically', 'ai assistant for employees', 'faq bot'],
       keywords: ['chatbot', 'assistant', 'customer support', 'knowledge', 'answers', 'faq', 'support', 'helpdesk', 'virtual assistant'],
-      answer: serviceAnswer('assistants'),
+      answer: `**Generative AI & AI Agents** help employees find answers in company guides and give customers a quicker way to get help.\n\nWe build:\n- Company knowledge assistants\n- Customer support chatbots\n- Hand-off to a person when the bot shouldn’t answer`,
       more: `A useful assistant answers from **your** information (policies, guides, product details) rather than guessing, and knows when to pass the conversation to a person. We pilot it with the people who will use it and check its answers before a wider rollout.`,
       related: ['rag', 'accuracy', 'this-bot'],
     },
@@ -91,8 +75,8 @@ export function buildKnowledge({ businessName, email, bookingUrl }: BotContext):
       question: 'Tell me about data & reporting',
       alternates: ['build a dashboard', 'power bi dashboard', 'sales reports', 'forecast demand', 'combine data from different systems', 'kpi tracking', 'business intelligence'],
       keywords: ['data', 'reporting', 'reports', 'dashboard', 'dashboards', 'analytics', 'forecast', 'forecasts', 'kpi', 'power bi', 'tableau', 'insights', 'metrics'],
-      answer: serviceAnswer('reporting'),
-      more: `Our [Operations Reporting Dashboard](#projects) example uses SQL and Power BI to bring revenue, order volume and product performance into one view. The same pattern works for tracking recurring work and spotting where to look more closely.`,
+      answer: `**Data Intelligence & Analytics** brings information from different systems together so your team can see what is changing and where to act.\n\nIt includes:\n- Sales and service dashboards\n- Recurring reports\n- Demand and workload forecasts`,
+      more: `Our [Operations Reporting Dashboard](#use-cases) example uses SQL and Power BI to bring revenue, order volume and product performance into one view. The same pattern works for tracking recurring work and spotting where to look more closely.`,
       related: ['reporting-example', 'lead-scoring', 'tools'],
     },
     {
@@ -100,8 +84,8 @@ export function buildKnowledge({ businessName, email, bookingUrl }: BotContext):
       question: 'Can you train my team to use AI?',
       alternates: ['employee ai training', 'ai workshop for staff', 'teach my team ai', 'onboarding new hires with ai', 'upskill employees', 'ai course for managers', 'training program'],
       keywords: ['training', 'train', 'workshop', 'workshops', 'teach', 'learn', 'upskill', 'onboarding', 'staff', 'employees', 'course', 'coaching', 'managers'],
-      answer: serviceAnswer('training'),
-      more: workforceExamples.map(([role, example]) => `- **${role}:** ${example}`).join('\n'),
+      answer: `Yes. **Workforce Enablement & AI Adoption** helps new hires practice key tasks, existing staff use AI in daily work, and managers coach their teams.\n\nIt includes:\n- New-hire onboarding\n- Workshops for each role\n- How to check AI outputs and handle errors`,
+      more: `Training is practical and tied to real tasks. Our [AI-Assisted Team Onboarding](#use-cases) scenario shows the idea: a new support hire practices with an AI assistant, a colleague shows them how to check the answer, and a manager reviews when they’re ready.`,
       related: ['onboarding-example', 'accuracy', 'replace-staff'],
     },
     {
@@ -109,8 +93,8 @@ export function buildKnowledge({ businessName, email, bookingUrl }: BotContext):
       question: 'Do you build custom solutions?',
       alternates: ['custom software', 'integrate ai with our systems', 'connect our apps', 'build an internal tool', 'prototype', 'api integration', 'develop a custom ai app'],
       keywords: ['custom', 'integration', 'integrations', 'integrate', 'connect', 'build', 'develop', 'internal tool', 'prototype', 'api', 'software', 'app'],
-      answer: serviceAnswer('custom'),
-      more: `We only build custom when an existing tool can’t do the job well. Our flagship example, [DocuFig](#projects), is a full document intelligence product built end to end.`,
+      answer: `Yes. **Custom AI Solutions & Integration** means tools that fit the way you work and connect to the systems your team already uses.\n\nIt includes:\n- Internal tools and prototypes\n- Connecting apps and data\n- Handover and ongoing support`,
+      more: `We only build custom when an existing tool can’t do the job well. Our flagship example, [DocuFig](#use-cases), is a full document intelligence product built end to end.`,
       related: ['docufig', 'tools', 'support'],
     },
 
@@ -120,8 +104,7 @@ export function buildKnowledge({ businessName, email, bookingUrl }: BotContext):
       question: 'How do you work?',
       alternates: ['what is your process', 'what are the steps', 'how does a project work', 'your methodology', 'how do you run a project', 'what happens after i contact you'],
       keywords: ['process', 'approach', 'steps', 'methodology', 'how', 'work', 'stages', 'phases'],
-      answer: deliveryStages.map((stage, index) => `${index + 1}. **${stage.title}.** ${stage.text}`).join('\n'),
-      more: deliveryStages.map(stage => `- **${stage.title}:** ${stage.deliverable}`).join('\n'),
+      answer: `We start with a goal and test before expanding:\n\n1. **Assessment**: agree on what should improve, such as quicker customer replies, fewer errors, or faster onboarding.\n2. **Pilot**: try the idea on everyday tasks with the people who will use it, and check where it works, where it makes mistakes, and when a person needs to step in.\n3. **Rollout & training**: if the results justify it, connect the tools, train staff, and agree who manages them day to day.`,
       related: ['pilot', 'get-started', 'roi'],
     },
     {
@@ -145,14 +128,14 @@ export function buildKnowledge({ businessName, email, bookingUrl }: BotContext):
       question: 'How can I contact you?',
       alternates: ['email address', 'book a call', 'talk to a person', 'speak to someone', 'schedule a meeting', 'get in touch', 'hire you', 'phone number', 'talk to a human'],
       keywords: ['contact', 'email', 'call', 'meeting', 'book', 'reach', 'touch', 'hire', 'human', 'person', 'phone', 'schedule', 'appointment', 'consultation'],
-      answer: `${bookingUrl ? `[Book a time](${bookingUrl}) or use the discovery request below. ` : ''}${contactLine}\n\nShare the workflow you want to improve and the systems involved.`,
+      answer: `We’d love to hear from you. ${contactLine}\n\nTell us what you want to improve, build, or teach your team, and we’ll suggest a practical first step.`,
       related: ['get-started', 'pricing', 'location'],
     },
     {
       id: 'pricing',
       question: 'How much does it cost?',
       alternates: ['how much', 'whats the price', 'what are your prices', 'what is your rate', 'is it expensive', 'how much do you charge', 'what is the budget', 'get a quote', 'fees'],
-      keywords: ['price', 'cost', 'pricing', 'charge', 'fee', 'budget', 'quote', 'rate', 'expensive', 'cheap', 'afford', 'money'],
+      keywords: ['price', 'cost', 'pricing', 'charge', 'fee', 'budget', 'quote', 'rate', 'expensive', 'cheap', 'afford', 'money', 'invoice'],
       answer: `Pricing depends on the scope of the work, so we don’t publish fixed prices. After discovery we can outline a pilot, its cost, and what we would measure before expanding.\n\nFor a tailored estimate, ${contactLine.charAt(0).toLowerCase() + contactLine.slice(1)}`,
       related: ['pilot', 'timeline', 'contact'],
     },
@@ -169,7 +152,7 @@ export function buildKnowledge({ businessName, email, bookingUrl }: BotContext):
       question: 'Where are you based?',
       alternates: ['where are you located', 'do you work remotely', 'which country', 'can you work with clients abroad', 'office location'],
       keywords: ['location', 'located', 'based', 'country', 'city', 'remote', 'remotely', 'office', 'india', 'ahmedabad', 'abroad', 'international'],
-      answer: `We’re based in **${profile.location}** and available for international engagements. ${contactLine}`,
+      answer: `We’re based in **${profile.location}**. If you’re somewhere else, get in touch and we can talk about how to work together. ${contactLine}`,
       related: ['contact', 'about'],
     },
     {
@@ -193,7 +176,7 @@ export function buildKnowledge({ businessName, email, bookingUrl }: BotContext):
       question: 'Do you offer support after launch?',
       alternates: ['maintenance', 'ongoing support', 'what happens after the project', 'handover', 'who maintains it'],
       keywords: ['support', 'maintenance', 'maintain', 'after', 'handover', 'ongoing', 'launch', 'help later'],
-      answer: `Yes. We provide handover and can scope **ongoing support**. During rollout we also agree who on your side will manage the tools day to day and train them to do it.`,
+      answer: `Yes. Custom work includes **handover and ongoing support**. During rollout we also agree who on your side will manage the tools day to day and train them to do it.`,
       related: ['custom', 'training', 'contact'],
     },
     {
@@ -225,8 +208,7 @@ export function buildKnowledge({ businessName, email, bookingUrl }: BotContext):
       question: 'Which industries do you work with?',
       alternates: ['do you work with small businesses', 'is this for my industry', 'who are your clients', 'what size of company', 'startups'],
       keywords: ['industry', 'industries', 'sector', 'small business', 'startup', 'enterprise', 'clients', 'customers', 'size'],
-      answer: `Our work fits repeatable workflows across ${industries.map(industry => industry.name).join(', ')}. Tell us what you want to improve and we can discuss fit.`,
-      more: industries.map(industry => `- **${industry.name}:** ${industry.pilot}`).join('\n'),
+      answer: `Our services cover common business work: **sales, customer support, finance, operations, reporting, and staff training**. That applies to many kinds of businesses. The best way to check fit is to tell us about your team and what you want to improve. ${contactLine}`,
       related: ['services', 'examples', 'contact'],
     },
 
@@ -236,7 +218,7 @@ export function buildKnowledge({ businessName, email, bookingUrl }: BotContext):
       question: 'Can I see examples of your work?',
       alternates: ['portfolio', 'case studies', 'past projects', 'show me your work', 'demos', 'what have you built'],
       keywords: ['examples', 'example', 'portfolio', 'case study', 'projects', 'work', 'demo', 'built'],
-      answer: `Explore [DocuFig](#docufig), our in-house product, and three [examples](#projects) of how the work can look:\n\n${consultingProjects.map(x => `- **${x.title}** (${x.category}): ${x.description}`).join('\n')}`,
+      answer: `The [Use cases](#use-cases) section walks through finance, support, sales, operations, HR, and contract workflows before and after AI. A few things we have built:\n\n${consultingProjects.map(x => `- **${x.title}** (${x.category}): ${x.description}`).join('\n')}`,
       related: ['docufig', 'onboarding-example', 'reporting-example', 'lead-scoring'],
     },
   ]
@@ -244,16 +226,7 @@ export function buildKnowledge({ businessName, email, bookingUrl }: BotContext):
   const projectEntry = (id: string, entryId: string, question: string, alternates: string[], keywords: string[], related: string[]): KnowledgeEntry | null => {
     const project = p(id)
     if (!project) return null
-    const details = useCaseDetails[id]
-    return {
-      id: entryId,
-      question,
-      alternates,
-      keywords,
-      answer: `**${project.title}** (${project.category})\n\n${project.longDescription}`,
-      more: details?.map(([label, value]) => `- **${label}:** ${value}`).join('\n'),
-      related,
-    }
+    return { id: entryId, question, alternates, keywords, answer: `**${project.title}** (${project.category})\n\n${project.longDescription}`, related }
   }
   ;[
     projectEntry('docufig', 'docufig', 'What is DocuFig?', ['document processing example', 'invoice extraction', 'document ai', 'extract data from pdfs'], ['docufig', 'document', 'documents', 'invoice', 'extraction', 'pdf'], ['automation', 'custom', 'examples']),
@@ -285,7 +258,7 @@ export function buildKnowledge({ businessName, email, bookingUrl }: BotContext):
       question: 'What is RAG?',
       alternates: ['retrieval augmented generation', 'how do chatbots use company documents', 'ai on our own data', 'knowledge base ai', 'vector database'],
       keywords: ['rag', 'retrieval', 'augmented', 'knowledge base', 'vector', 'embeddings', 'own data', 'documents'],
-      answer: `**RAG (retrieval-augmented generation)** means the AI first **searches your own documents** for the relevant passages, then answers using them. That keeps answers grounded in your real policies and data instead of general knowledge.\n\nIt’s the usual approach for company knowledge assistants and support chatbots, and we’ve used it in DocuFig.`,
+      answer: `**RAG (retrieval-augmented generation)** means the AI first **searches your own documents** for the relevant passages, then answers using them. That keeps answers grounded in your real policies and data instead of general knowledge.\n\nIt’s the usual approach for company knowledge assistants and support chatbots, and we’ve used it in products like DocuFig.`,
       related: ['assistants', 'docufig', 'this-bot'],
     },
     {
@@ -325,52 +298,9 @@ export function buildKnowledge({ businessName, email, bookingUrl }: BotContext):
       question: 'How does this chatbot work?',
       alternates: ['are you ai', 'are you a real person', 'are you a bot', 'are you human', 'what are you', 'how do you answer'],
       keywords: ['bot', 'human', 'real person', 'robot', 'this chatbot', 'you'],
-      answer: `I’m an automated assistant. I guide you through a short assessment and answer from this website’s knowledge base. Guided assessment answers are processed in your browser. See the [privacy policy](/privacy) for how chat questions are handled. For anything specific to your business, a person will be happy to help: ${contactLine.charAt(0).toLowerCase() + contactLine.slice(1)}`,
+      answer: `I’m an automated assistant. I guide you through a short assessment and answer from this website’s knowledge base. Assessment answers stay in this browser tab. For anything specific to your business, a person will be happy to help: ${contactLine.charAt(0).toLowerCase() + contactLine.slice(1)}`,
       related: ['assistants', 'rag', 'contact'],
     },
-  )
-
-  entries.push(
-    {
-      id: 'engagements',
-      question: 'What engagement options do you offer?',
-      alternates: ['ways to work together', 'monthly advisory', 'retainer', 'one off workshops', 'engagement formats'],
-      keywords: ['retainer', 'advisory', 'engagement', 'ongoing advice', 'engagement models'],
-      answer: engagementFormats.map(item => `- **${item.title}** (${item.format.toLowerCase()}). ${item.text}`).join('\n'),
-      related: ['pricing', 'approach', 'contact'],
-    },
-    {
-      id: 'docufig-demo',
-      question: 'Can I book a DocuFig demo?',
-      alternates: ['see docufig demo', 'request a product demo', 'try docufig', 'demo of docufig'],
-      keywords: ['docufig demo', 'product demo', 'trial of docufig'],
-      answer: `Yes. [Request a DocuFig demo](${enquiryLink('chat', 'docufig')}) or view the [product gallery](#docufig).`,
-      related: ['docufig', 'examples', 'contact'],
-    },
-    {
-      id: 'project-specific',
-      question: 'Can you confirm project-specific requirements?',
-      alternates: ['are you soc 2 certified', 'do you have an sla', 'can i speak to a reference', 'can you sign an nda', 'where is our data hosted'],
-      keywords: ['certification', 'soc 2', 'iso 27001', 'nda', 'sla', 'data residency', 'client references', 'guarantees', 'on premise', 'self hosted'],
-      answer: `Our team can confirm certifications, contractual terms, references, and deployment options for your project during discovery. ${contactLine}`,
-      related: ['privacy', 'contact', 'approach'],
-    },
-    {
-      id: 'chat-privacy',
-      question: 'Do you store my chat messages?',
-      alternates: ['where does this chat data go', 'is this chat private', 'how do i clear the chat'],
-      keywords: ['chat history', 'store chat', 'session storage', 'save conversation', 'chat privacy'],
-      answer: 'The conversation is kept in tab-session storage. Use the reset button to clear it. Where AI-generated replies are enabled, questions eligible for generation and a topic label may be sent to the AI provider. Guided assessment responses are processed in your browser. See our [privacy policy](/privacy).',
-      related: ['this-bot', 'privacy', 'contact'],
-    },
-    ...industries.map(industry => ({
-      id: `industry-${industry.id}`,
-      question: `How can AI help ${industry.name}?`,
-      alternates: [industry.name, `do you work with ${industry.name}`],
-      keywords: [industry.name, industry.id],
-      answer: `**${industry.name}.** ${industry.text} A pilot could start here: ${industry.pilot} [Discuss your workflow](${enquiryLink('chat')}).`,
-      related: ['industries', 'pilot', 'get-started'],
-    })),
   )
 
   return entries

@@ -81,20 +81,6 @@ function clientAddress(request: Request) {
   return (process.env.VERCEL ? request.headers.get('x-vercel-forwarded-for') : null)?.split(',')[0].trim() || 'unknown'
 }
 
-const chatLimitScript = `
-  for i = 1, 2 do
-    local count = redis.call('INCR', KEYS[i])
-    if count == 1 then redis.call('EXPIRE', KEYS[i], tonumber(ARGV[i])) end
-    if count > tonumber(ARGV[i + 2]) then return 0 end
-  end
-  return 1
-`
-
-export async function allowChatGeneration(request: Request) {
-  return (await redis('EVAL', chatLimitScript, 2,
-    rateKey('chat-ip', clientAddress(request)), `${prefix}:rate:chat-total`, 3600, 86400, 20, 300)) === 1
-}
-
 // Store and count a new enquiry atomically. A repeat ID with edited details is a conflict.
 const saveScript = `
   local existing = redis.call('GET', KEYS[1])

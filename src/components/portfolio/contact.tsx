@@ -24,15 +24,16 @@ export function Contact({ email, location, bookingUrl, online }: {
   email: string; location: string; bookingUrl?: string; online: boolean
 }) {
   return (
-    <section id="contact" className="relative px-5 py-16 sm:py-24">
+    <section id="contact" className="relative px-4 py-24">
       <div className="container mx-auto max-w-5xl">
         <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="glass-strong relative overflow-hidden rounded-3xl p-6 sm:p-12">
           <div aria-hidden="true" className="absolute -right-32 -top-32 h-96 w-96 rounded-full bg-primary/20 blur-3xl" />
           <div aria-hidden="true" className="absolute -bottom-32 -left-32 h-96 w-96 rounded-full bg-accent/20 blur-3xl" />
           <div className="relative grid items-center gap-10 md:grid-cols-2">
             <div>
-              <h2 className="mb-4 text-3xl font-bold tracking-tight sm:text-4xl">What would you like <span className="gradient-text">to improve?</span></h2>
-              <p className="mb-6 leading-relaxed text-muted-foreground">Tell us what’s slowing your team down. We’ll discuss where AI could help and what to try first.</p>
+              <p className="mb-3 font-mono text-sm text-primary">Contact</p>
+              <h2 className="mb-4 text-3xl font-bold tracking-tight sm:text-4xl">Where could AI make <span className="gradient-text">the biggest difference?</span></h2>
+              <p className="mb-6 leading-relaxed text-muted-foreground">Tell us what’s slowing your team down, what you’d like to improve, and what you’ve tried. We’ll use the discovery call to identify a practical next step.</p>
               <div className="space-y-3 text-sm text-muted-foreground">
                 <a href={`mailto:${email}`} className="flex w-fit items-center gap-3 break-all hover:text-primary"><Mail className="h-4 w-4 shrink-0" />{email}</a>
                 <p className="flex items-start gap-3"><MapPin className="mt-0.5 h-4 w-4 shrink-0" />{location} · International engagements</p>
@@ -46,7 +47,7 @@ export function Contact({ email, location, bookingUrl, online }: {
             {online ? <ContactForm /> : (
               <div className="rounded-2xl border border-border bg-background/40 p-6">
                 <h3 className="mb-2 text-lg font-semibold">Request a discovery call</h3>
-                <p className="mb-4 text-sm text-muted-foreground">Email your name, company, and the task you want to improve.</p>
+                <p className="mb-4 text-sm text-muted-foreground">Send your name, company, and a short description of what you’d like to improve.</p>
                 <Button asChild className="rounded-full"><a href={`mailto:${email}?subject=Discovery%20call%20enquiry`}><Mail className="mr-2 h-4 w-4" />Email to get started</a></Button>
               </div>
             )}

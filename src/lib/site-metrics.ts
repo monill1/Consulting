@@ -24,3 +24,4 @@ export function recordEvent(event: 'visit' | 'booking-click') {
     void fetch('/api/metrics', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true }).catch(() => {})
   }
 }
+

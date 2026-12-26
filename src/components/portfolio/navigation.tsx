@@ -10,8 +10,10 @@ import { cn } from '@/lib/utils'
 
 const NAV_LINKS = [
   { href: '#services', label: 'Services' },
-  { href: '#projects', label: 'Examples' },
-  { href: '#expertise', label: 'Approach' },
+  { href: '#use-cases', label: 'Use cases' },
+  { href: '#how', label: 'How it works' },
+  { href: '#about', label: 'About' },
+  { href: '#faq', label: 'FAQ' },
   { href: '#contact', label: 'Contact' },
 ]
 
@@ -48,7 +50,7 @@ export function Navigation({ name }: { name: string }) {
   }, [])
 
   useEffect(() => {
-    const sections = ['#home', ...NAV_LINKS.map(link => link.href)].map(href => document.querySelector(href)).filter(
+    const sections = NAV_LINKS.map((l) => document.querySelector(l.href)).filter(
       Boolean
     ) as Element[]
     if (!sections.length) return
