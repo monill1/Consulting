@@ -9,9 +9,7 @@ import { useTheme } from '@/components/theme-provider'
 import { cn } from '@/lib/utils'
 
 const NAV_LINKS = [
-  { href: '#home', label: 'Home' },
   { href: '#services', label: 'Services' },
-  { href: '#about', label: 'About' },
   { href: '#projects', label: 'Examples' },
   { href: '#expertise', label: 'Approach' },
   { href: '#contact', label: 'Contact' },
@@ -50,7 +48,7 @@ export function Navigation({ name }: { name: string }) {
   }, [])
 
   useEffect(() => {
-    const sections = NAV_LINKS.map((l) => document.querySelector(l.href)).filter(
+    const sections = ['#home', ...NAV_LINKS.map(link => link.href)].map(href => document.querySelector(href)).filter(
       Boolean
     ) as Element[]
     if (!sections.length) return

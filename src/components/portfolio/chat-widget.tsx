@@ -3,16 +3,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import ReactMarkdown from 'react-markdown'
-import { ArrowUp, MessageCircle, RotateCcw, Sparkles, Square, X } from 'lucide-react'
+import { ArrowUp, MessageCircle, RotateCcw, Sparkles, X } from 'lucide-react'
 import type { AssessmentState } from '@/lib/chatbot/assessment'
 import { ChatEngine } from '@/lib/chatbot/engine'
+import type { BotSource } from '@/lib/chatbot/knowledge'
+import Link from 'next/link'
 import { cn } from '@/lib/utils'
 
-type ChatMessage = { role: 'user' | 'assistant'; content: string; suggestions?: string[] }
+type ChatMessage = { role: 'user' | 'assistant'; content: string; suggestions?: string[]; sources?: BotSource[]; generated?: boolean }
 
 const STORAGE_KEY = 'consulting-chat-v3'
 
-function restoreChat(): { messages: ChatMessage[]; assessment?: AssessmentState } {
+function restoreChat(): { messages: ChatMessage[]; assessment?: AssessmentState; topic?: string } {
   if (typeof window === 'undefined') return { messages: [] }
   try {
     const value = JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? 'null')
@@ -21,38 +23,40 @@ function restoreChat(): { messages: ChatMessage[]; assessment?: AssessmentState 
   return { messages: [] }
 }
 
-export function ChatWidget({ businessName, email }: { businessName: string; email: string }) {
+export function ChatWidget({ businessName, email, bookingUrl, generationEnabled }: {
+  businessName: string
+  email: string
+  bookingUrl?: string
+  generationEnabled: boolean
+}) {
   const engine = useMemo(() => {
-    const next = new ChatEngine({ businessName, email })
-    next.assessment = restoreChat().assessment
+    const next = new ChatEngine({ businessName, email, bookingUrl })
+    const saved = restoreChat()
+    next.assessment = saved.assessment
+    next.topic = saved.topic
     return next
-  }, [businessName, email])
+  }, [businessName, email, bookingUrl])
   const [open, setOpen] = useState(false)
   // Restore the conversation for this browser tab (panel content only renders after opening, so no hydration mismatch).
   const [messages, setMessages] = useState<ChatMessage[]>(() => restoreChat().messages)
   const [input, setInput] = useState('')
   const [typing, setTyping] = useState(false)
-  const [showNudge, setShowNudge] = useState(false)
-  const timers = useRef<ReturnType<typeof setTimeout>[]>([])
-  const finishRef = useRef<(() => void) | null>(null)
+  const pending = useRef<AbortController | null>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const launcherRef = useRef<HTMLButtonElement>(null)
 
-  const welcome = `Tell me what you’d like to improve, or ask about our services.`
+  const welcome = 'Ask about our services, project costs, or what a pilot would look like for your team.'
   const closeChat = useCallback(() => {
     setOpen(false)
     launcherRef.current?.focus()
   }, [])
 
-  useEffect(() => {
-    const t = setTimeout(() => setShowNudge(true), 6000)
-    return () => { clearTimeout(t); timers.current.forEach(clearTimeout) }
-  }, [])
+  useEffect(() => () => pending.current?.abort(), [])
 
   useEffect(() => {
     if (typing) return
-    try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ messages, assessment: engine.assessment })) } catch {}
+    try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ messages, assessment: engine.assessment, topic: engine.topic })) } catch {}
   }, [engine, messages, typing])
 
   useEffect(() => {
@@ -69,45 +73,60 @@ export function ChatWidget({ businessName, email }: { businessName: string; emai
     return () => { clearTimeout(t); window.removeEventListener('keydown', onKey) }
   }, [open, closeChat])
 
-  const send = useCallback((text: string) => {
+  const send = useCallback(async (text: string) => {
     const content = text.trim().slice(0, 1000)
-    if (!content || typing) return
-    const history: ChatMessage[] = [...messages, { role: 'user', content }]
-    setMessages(history)
-    setInput('')
-    setTyping(true)
-
+    if (!content || pending.current) return
+    const history: ChatMessage[] = [...messages.slice(-38), { role: 'user', content }]
+    const topic = engine.topic
     const reply = engine.reply(content)
-    const words = reply.text.split(/(\s+)/)
-    const finish = () => {
-      timers.current.forEach(clearTimeout)
-      timers.current = []
-      finishRef.current = null
-      setMessages([...history, { role: 'assistant', content: reply.text, suggestions: reply.suggestions }])
-      setTyping(false)
+    const answer: ChatMessage = { role: 'assistant', content: reply.text, suggestions: reply.suggestions, sources: reply.sources }
+    setInput('')
+
+    // Keep simple questions and guided assessment replies local.
+    if (!generationEnabled || !reply.passages?.length || (content.length < 42 && reply.passages.length === 1)) {
+      setMessages([...history, answer])
+      return
     }
-    finishRef.current = finish
 
-    // Short "thinking" pause, then reveal the answer word by word.
-    const thinkMs = 450 + Math.min(content.length * 8, 450)
-    const step = Math.max(12, Math.min(28, 1400 / words.length))
-    words.forEach((_, i) => {
-      timers.current.push(setTimeout(() => {
-        setMessages([...history, { role: 'assistant', content: words.slice(0, i + 1).join('') }])
-      }, thinkMs + i * step))
-    })
-    timers.current.push(setTimeout(finish, thinkMs + words.length * step + 20))
-  }, [messages, typing, engine])
+    const controller = new AbortController()
+    pending.current = controller
+    setMessages(history)
+    setTyping(true)
+    try {
+      const response = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question: content, topic }),
+        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(9500)]),
+      })
+      if (response.status === 200) {
+        const generated = await response.json()
+        if (typeof generated.text === 'string' && generated.text.trim()) {
+          answer.content = generated.text
+          answer.sources = generated.sources
+          answer.generated = true
+        }
+      }
+    } catch {
+      // The locally retrieved answer is ready when generation is unavailable.
+    } finally {
+      if (pending.current === controller) {
+        pending.current = null
+        setMessages([...history, answer])
+        setTyping(false)
+      }
+    }
+  }, [messages, engine, generationEnabled])
 
-  const toggle = () => { setShowNudge(false); setOpen(o => !o) }
+  const toggle = () => setOpen(value => !value)
   const onSubmit = (e: FormEvent) => { e.preventDefault(); send(input) }
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(input) }
   }
   const reset = () => {
-    timers.current.forEach(clearTimeout)
-    timers.current = []
-    finishRef.current = null
+    pending.current?.abort()
+    pending.current = null
+    setInput('')
     setTyping(false)
     setMessages([])
     engine.reset()
@@ -125,7 +144,7 @@ export function ChatWidget({ businessName, email }: { businessName: string; emai
           <motion.div
             id="business-assessment"
             role="dialog"
-            aria-label={`${businessName} business assessment assistant`}
+            aria-label={`${businessName} consulting assistant`}
             initial={{ opacity: 0, y: 24, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 24, scale: 0.96 }}
@@ -138,10 +157,9 @@ export function ChatWidget({ businessName, email }: { businessName: string; emai
               <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_0%_0%,color-mix(in_oklch,var(--primary)_18%,transparent),transparent_60%)]" />
               <div className="relative flex h-10 w-10 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/30">
                 <Sparkles className="h-5 w-5" />
-                <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-background bg-emerald-400" />
               </div>
               <div className="relative min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold">Business Assessment Assistant</p>
+                <p className="truncate text-sm font-semibold">Consulting assistant</p>
                 <p className="text-xs text-muted-foreground">{typing ? 'Typing…' : businessName}</p>
               </div>
               {messages.length > 0 && (
@@ -157,7 +175,7 @@ export function ChatWidget({ businessName, email }: { businessName: string; emai
             {/* Messages */}
             <div ref={scrollRef} className="flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-5" aria-live="polite">
               <Bubble role="assistant" content={welcome} />
-              {messages.map((m, i) => <Bubble key={i} role={m.role} content={m.content} onNavigate={() => setOpen(false)} />)}
+              {messages.map((m, i) => <Bubble key={i} role={m.role} content={m.content} sources={m.sources} generated={m.generated} onNavigate={() => setOpen(false)} />)}
               {waiting && <TypingDots />}
               {chips.length > 0 && (
                 <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="flex flex-wrap gap-2 pl-1">
@@ -184,34 +202,16 @@ export function ChatWidget({ businessName, email }: { businessName: string; emai
                   aria-label="Your message"
                   className="max-h-32 min-h-[36px] flex-1 resize-none bg-transparent py-2 text-sm outline-none placeholder:text-muted-foreground [field-sizing:content]"
                 />
-                {typing ? (
-                  <button type="button" onClick={() => finishRef.current?.()} aria-label="Show full answer" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-muted text-foreground transition-colors hover:bg-muted/70">
-                    <Square className="h-3.5 w-3.5 fill-current" />
-                  </button>
-                ) : (
-                  <button type="submit" disabled={!input.trim()} aria-label="Send" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground transition-all hover:brightness-110 disabled:opacity-40">
-                    <ArrowUp className="h-4 w-4" />
-                  </button>
-                )}
+                <button type="submit" disabled={typing || !input.trim()} aria-label="Send message" className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground disabled:opacity-40">
+                  <ArrowUp className="size-4" />
+                </button>
               </div>
-              <p className="mt-2 text-center text-[10px] text-muted-foreground/70">Automated assistant · for specifics, please contact us.</p>
+              <p className="mt-2 text-center text-[11px] text-muted-foreground">
+                {generationEnabled ? 'AI may process your question. ' : 'Questions stay in this tab. '}
+                Leave out sensitive details. <Link href="/privacy" className="underline underline-offset-2">Privacy</Link>
+              </p>
             </form>
           </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Nudge bubble */}
-      <AnimatePresence>
-        {!open && showNudge && messages.length === 0 && (
-          <motion.button
-            initial={{ opacity: 0, y: 8, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 8, scale: 0.95 }}
-            onClick={toggle}
-            className="max-w-[240px] rounded-2xl rounded-br-md border border-border/80 bg-background/95 px-4 py-3 text-left text-sm shadow-xl backdrop-blur-xl"
-          >
-            👋 Have a question about AI for your business? <span className="text-primary">Ask me.</span>
-          </motion.button>
         )}
       </AnimatePresence>
 
@@ -226,7 +226,6 @@ export function ChatWidget({ businessName, email }: { businessName: string; emai
         aria-controls={open ? 'business-assessment' : undefined}
         className="relative flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-xl shadow-primary/30"
       >
-        {!open && <span aria-hidden className="absolute inset-0 animate-ping rounded-full bg-primary/40 [animation-duration:2.5s]" />}
         <AnimatePresence mode="wait" initial={false}>
           <motion.span key={open ? 'x' : 'chat'} initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: 0.18 }} className="relative">
             {open ? <X className="h-6 w-6" /> : <MessageCircle className="h-6 w-6" />}
@@ -237,17 +236,23 @@ export function ChatWidget({ businessName, email }: { businessName: string; emai
   )
 }
 
-function Bubble({ role, content, onNavigate }: { role: ChatMessage['role']; content: string; onNavigate?: () => void }) {
+function Bubble({ role, content, sources, generated, onNavigate }: {
+  role: ChatMessage['role']
+  content: string
+  sources?: BotSource[]
+  generated?: boolean
+  onNavigate?: () => void
+}) {
   const isUser = role === 'user'
   return (
     <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className={cn('flex', isUser ? 'justify-end' : 'justify-start')}>
       <div
         className={cn(
-          'max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed',
+          'min-w-0 max-w-[88%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed',
           isUser ? 'rounded-br-md bg-primary text-primary-foreground' : 'rounded-bl-md border border-border/60 bg-muted/40 text-foreground',
         )}
       >
-        {isUser ? (
+        {isUser || generated ? (
           <p className="whitespace-pre-wrap break-words">{content}</p>
         ) : (
           <div className="space-y-2 break-words [&_ol]:list-decimal [&_ol]:space-y-1 [&_ol]:pl-5 [&_strong]:font-semibold [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-5">
@@ -272,6 +277,15 @@ function Bubble({ role, content, onNavigate }: { role: ChatMessage['role']; cont
               {content}
             </ReactMarkdown>
           </div>
+        )}
+        {sources && sources.length > 0 && (
+          <ul aria-label="Sources" className="mt-3 flex flex-wrap gap-x-3 gap-y-1 border-t border-border pt-2 text-xs">
+            {sources.map(source => (
+              <li key={source.href}>
+                <a href={source.href} onClick={onNavigate} className="text-primary underline underline-offset-2">{source.label}</a>
+              </li>
+            ))}
+          </ul>
         )}
       </div>
     </motion.div>

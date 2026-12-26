@@ -1,161 +1,33 @@
-'use client'
-
-import { motion } from 'framer-motion'
-import { ArrowDown, ArrowRight, Github, Linkedin, Twitter, Mail, Sparkles, CheckCircle2 } from 'lucide-react'
-import { enquiryLink } from '@/data/consulting'
+import { ArrowDown, ArrowUpRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import type { Profile } from '@/hooks/use-portfolio-data'
+import { enquiryLink } from '@/data/consulting'
+import { WorkflowDemo } from './workflow-demo'
 
-export function Hero({ profile }: { profile: Profile | null }) {
-  const title = profile?.title || 'AI consulting'
-  const tagline = profile?.tagline
-  const email = profile?.email
-
-  const container = {
-    hidden: { opacity: 0 },
-    show: {
-      opacity: 1,
-      transition: { staggerChildren: 0.08, delayChildren: 0.1 },
-    },
-  }
-  const item = {
-    hidden: { opacity: 0, y: 20 },
-    show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: 'easeOut' as const } },
-  }
-
+export function Hero() {
   return (
-    <section
-      id="home"
-      className="relative min-h-screen flex items-center justify-center px-4 pt-24 pb-16"
-    >
-      <motion.div
-        variants={container}
-        initial="hidden"
-        animate="show"
-        className="max-w-4xl mx-auto text-center"
-      >
-        <motion.p variants={item} className="mb-6 inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm glass">
-          <Sparkles className="h-4 w-4 text-primary" />
-          Independent AI consulting
-        </motion.p>
-
-
-        <motion.h1
-          variants={item}
-          className="text-5xl sm:text-7xl md:text-8xl font-bold tracking-tight mb-6 leading-[0.95]"
-        >
-          Make everyday work{' '}
-          <span className="hero-neon-spectrum">easier with AI.</span>
-        </motion.h1>
-
-        {/* Title */}
-        <motion.p
-          variants={item}
-          className="text-xl sm:text-2xl md:text-3xl font-medium text-foreground/90 mb-6"
-        >
-          {title}
-        </motion.p>
-
-        {/* Tagline */}
-        <motion.p
-          variants={item}
-          className="text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto mb-10 leading-relaxed"
-        >
-          {tagline}
-        </motion.p>
-
-        {/* CTA buttons */}
-        <motion.div
-          variants={item}
-          className="flex flex-wrap items-center justify-center gap-3 mb-10"
-        >
-          <Button asChild size="lg" className="rounded-full group">
-            <a href={enquiryLink('hero')}>
-              Request a discovery call
-              <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+    <section id="home" className="relative isolate overflow-hidden border-b border-border px-5 pb-16 pt-36 sm:pb-24 sm:pt-44">
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_85%_0%,color-mix(in_oklch,var(--primary)_12%,transparent),transparent_60%)]" />
+      <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2">
+        <div>
+          <p className="mb-5 text-sm font-medium text-primary">AI consulting for growing businesses</p>
+          <h1 className="text-[clamp(2.9rem,6.2vw,5rem)] font-semibold leading-[1.02] tracking-[-0.055em]">
+            Less busywork.<br /><span className="text-primary">More time for your business.</span>
+          </h1>
+          <p className="mt-7 max-w-xl text-lg leading-relaxed text-muted-foreground sm:text-xl">
+            We automate repetitive tasks, build AI assistants, and train your team. Start with one task. See what improves.
+          </p>
+          <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-4">
+            <Button asChild size="lg" className="h-12 rounded-full px-6">
+              <a href={enquiryLink('hero')}>Request a discovery call <ArrowUpRight aria-hidden /></a>
+            </Button>
+            <a href="#services" className="inline-flex items-center gap-2 rounded-sm text-sm font-medium hover:text-primary focus-visible:outline-2">
+              See what we do <ArrowDown aria-hidden className="size-4" />
             </a>
-          </Button>
-          <Button
-            asChild
-            size="lg"
-            variant="outline"
-            className="rounded-full glass"
-          >
-            <a href="#projects">See examples</a>
-          </Button>
-        </motion.div>
-
-        <motion.div variants={item} className="flex flex-wrap justify-center gap-x-6 gap-y-2 mb-8 text-sm text-muted-foreground">
-          {['Process invoices', 'Find policy answers', 'Onboard new hires'].map((point) => (
-            <span key={point} className="inline-flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 text-primary" />{point}
-            </span>
-          ))}
-        </motion.div>
-
-        {/* Social links */}
-        <motion.div
-          variants={item}
-          className="flex items-center justify-center gap-3"
-        >
-          {profile?.githubUrl && (
-            <SocialIcon href={profile.githubUrl} label="GitHub">
-              <Github className="h-4 w-4" />
-            </SocialIcon>
-          )}
-          {profile?.linkedinUrl && (
-            <SocialIcon href={profile.linkedinUrl} label="LinkedIn">
-              <Linkedin className="h-4 w-4" />
-            </SocialIcon>
-          )}
-          {profile?.twitterUrl && (
-            <SocialIcon href={profile.twitterUrl} label="Twitter">
-              <Twitter className="h-4 w-4" />
-            </SocialIcon>
-          )}
-          {email && <SocialIcon href={`mailto:${email}`} label="Email">
-            <Mail className="h-4 w-4" />
-          </SocialIcon>}
-        </motion.div>
-      </motion.div>
-
-      {/* Scroll indicator */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.2, duration: 0.8 }}
-        className="absolute bottom-8 left-1/2 -translate-x-1/2"
-      >
-        <motion.div
-          animate={{ y: [0, 8, 0] }}
-          transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
-          className="text-muted-foreground/60"
-        >
-          <ArrowDown className="h-5 w-5" />
-        </motion.div>
-      </motion.div>
+          </div>
+          <p className="mt-6 text-sm text-muted-foreground">Find the right task. Test it. Build on what works.</p>
+        </div>
+        <WorkflowDemo />
+      </div>
     </section>
-  )
-}
-
-function SocialIcon({
-  href,
-  label,
-  children,
-}: {
-  href: string
-  label: string
-  children: React.ReactNode
-}) {
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={label}
-      className="w-10 h-10 rounded-full glass flex items-center justify-center text-muted-foreground hover:text-primary hover:scale-110 transition-all duration-200"
-    >
-      {children}
-    </a>
   )
 }

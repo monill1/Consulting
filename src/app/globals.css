@@ -1,6 +1,17 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+@keyframes workflow-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.workflow-frame { animation: workflow-enter 350ms ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .workflow-demo *, .workflow-frame { animation: none !important; transition: none !important; }
+}
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {

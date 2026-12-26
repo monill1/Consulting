@@ -1,10 +1,16 @@
 export const services = [
-  { id: 'strategy', title: 'AI Strategy', text: 'Decide where AI can help and what to try first.', offerings: ['Workflow review', 'Costs and expected benefits', 'Plan for getting started'] },
-  { id: 'automation', title: 'Workflow Automation', text: 'Cut repetitive data entry and manual handoffs.', offerings: ['Document and invoice processing', 'Approvals and exceptions', 'Workflows across apps'] },
-  { id: 'assistants', title: 'AI Assistants & Agents', text: 'Find answers in company documents and carry out approved tasks.', offerings: ['Answers linked to sources', 'AI agents with approval steps', 'Support with human handoff'] },
-  { id: 'reporting', title: 'Data & Reporting', text: 'Bring your data together so you can spot changes sooner.', offerings: ['Dashboards', 'Demand forecasts', 'Recurring reports'] },
-  { id: 'training', title: 'Team AI Training', text: 'Help staff use AI in daily work and check the results.', offerings: ['Onboarding practice', 'Training by role', 'Coaching and usage reviews'] },
-  { id: 'custom', title: 'Custom AI & Integrations', text: 'Build AI tools that work with your existing systems.', offerings: ['Custom apps and prototypes', 'ERP, CRM, and API integrations', 'Launch and ongoing support'] },
+  { id: 'strategy', title: 'Find your starting point', text: 'Choose a useful first project with a clear goal, budget, and plan.', offerings: ['Workflow review', 'Costs and expected benefits', 'Plan for getting started'] },
+  { id: 'automation', title: 'Automate repetitive work', text: 'Read invoices, move data between apps, and send items for approval.', offerings: ['Document and invoice processing', 'Approvals and exceptions', 'Workflows across apps'] },
+  { id: 'assistants', title: 'Build an AI assistant', text: 'Help staff find answers in company documents, with links to the source.', offerings: ['Answers linked to sources', 'AI agents with approval steps', 'Support with human handoff'] },
+  { id: 'reporting', title: 'Make reporting easier', text: 'Bring scattered data into one dashboard and automate recurring reports.', offerings: ['Dashboards', 'Demand forecasts', 'Recurring reports'] },
+  { id: 'training', title: 'Train your team', text: 'Practice everyday tasks with AI and learn how to check its answers.', offerings: ['Onboarding practice', 'Training by role', 'Coaching and usage reviews'] },
+  { id: 'custom', title: 'Connect your tools', text: 'Add AI to the software your team already uses.', offerings: ['Custom apps and prototypes', 'ERP, CRM, and API integrations', 'Launch and ongoing support'] },
+] as const
+
+export const deliveryStages = [
+  { title: 'Choose one task', text: 'Review how you work and agree what success looks like.', deliverable: 'A clear project plan.' },
+  { title: 'Test a small version', text: 'Try real examples. Compare time, accuracy, and cost with today.', deliverable: 'A working pilot and measured results.' },
+  { title: 'Put it to work', text: 'Connect your tools, train your team, and review performance.', deliverable: 'A working solution, training, and handover.' },
 ] as const
 
 export const engagementFormats = [
